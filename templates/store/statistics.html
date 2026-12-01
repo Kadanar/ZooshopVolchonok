@@ -1,96 +1,30 @@
 {% extends 'base.html' %}
 
-{% block title %}Статистика — Зоомагазин{% endblock %}
+{% block title %}Статистика — Волчонок{% endblock %}
 
 {% block content %}
-
-<h2 class="mb-4">
-    <i class="bi bi-bar-chart"></i> Статистика
-</h2>
-
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="stats-card">
-            <h2>{{ total_sales }}</h2>
-            <p class="text-muted mb-0">Всего продаж</p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="stats-card">
-            <h2>{{ total_revenue }} руб.</h2>
-            <p class="text-muted mb-0">Общая выручка</p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="stats-card">
-            <h2>{{ avg_sale }} руб.</h2>
-            <p class="text-muted mb-0">Средний чек</p>
-        </div>
-    </div>
+<h1>Статистика</h1>
+<ul class="stats">
+    <li class="stats__item"><b>{{ total_sales }}</b> всего продаж</li>
+    <li class="stats__item"><b>{{ total_revenue }} руб.</b> общая выручка</li>
+    <li class="stats__item"><b>{{ avg_sale }} руб.</b> средний чек</li>
+</ul>
+<div class="charts">
+    <section class="panel"><h2>Товары по категориям</h2><canvas id="categoryChart"></canvas></section>
+    <section class="panel"><h2>Цены товаров</h2><canvas id="priceChart"></canvas></section>
+    <section class="panel charts__wide"><h2>Остатки на складе</h2><canvas id="stockChart"></canvas></section>
 </div>
-
-<div class="row mb-4">
-    <div class="col-md-6">
-        <div class="card shadow">
-            <div class="card-body">
-                <h5 class="card-title">Товары по категориям</h5>
-                <canvas id="categoryChart"></canvas>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card shadow">
-            <div class="card-body">
-                <h5 class="card-title">Цены товаров</h5>
-                <canvas id="priceChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row mb-4">
-    <div class="col-md-12">
-        <div class="card shadow">
-            <div class="card-body">
-                <h5 class="card-title">Остатки на складе</h5>
-                <canvas id="stockChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="card shadow mb-4">
-    <div class="card-body">
-        <h5 class="card-title">Товары (алфавитный порядок)</h5>
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-success">
-                    <tr>
-                        <th>Артикул</th>
-                        <th>Название</th>
-                        <th>Категория</th>
-                        <th>Цена</th>
-                        <th>На складе</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for product in products %}
-                    <tr>
-                        <td>{{ product.article }}</td>
-                        <td>{{ product.name }}</td>
-                        <td>{{ product.category }}</td>
-                        <td>{{ product.price }} руб.</td>
-                        <td>{{ product.stock }}</td>
-                    </tr>
-                    {% empty %}
-                        <tr><td colspan="5" class="text-muted">Товары не найдены.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
+<table class="data-table">
+    <caption>Товары (алфавитный порядок)</caption>
+    <thead><tr><th scope="col">Артикул</th><th scope="col">Название</th><th scope="col">Категория</th><th scope="col">Цена</th><th scope="col">На складе</th></tr></thead>
+    <tbody>
+        {% for product in products %}
+        <tr><td>{{ product.article }}</td><td>{{ product.name }}</td><td>{{ product.category }}</td><td class="num">{{ product.price }}</td><td class="num">{{ product.stock }}</td></tr>
+        {% empty %}
+        <tr><td colspan="5">Товары не найдены.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}
 
 {% block extra_js %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата заказа — Волчонок{% endblock %}
+
+{% block content %}
+<h1>Оплата заказа</h1>
+<div class="checkout">
+    <section class="panel">
+        <h2>Ваш заказ</h2>
+        <ul class="link-list">
+            {% for item in items %}<li>{{ item.product.name }} × {{ item.qty }} — {{ item.subtotal }} руб.</li>{% endfor %}
+        </ul>
+        <p>Сумма: {{ total }} руб.</p>
+        {% if discount %}<p>Промокод <code>{{ code }}</code>: скидка <b>{{ discount }}%</b></p>{% endif %}
+        <p class="product__price">К оплате: {{ to_pay }} руб.</p>
+    </section>
+
+    <form method="post" class="panel form" id="checkout-form">
+        {% csrf_token %}
+        <input type="hidden" name="confirm" value="1">
+        <input type="hidden" name="promo" value="{{ code }}">
+        <fieldset>
+            <legend>Доставка</legend>
+            <div class="field"><label for="c-name" class="field__label">Получатель</label>
+                <input type="text" id="c-name" name="name" required minlength="2" value="{{ user.get_full_name }}" autocomplete="name"></div>
+            <div class="field"><label for="c-phone" class="field__label">Телефон</label>
+                <input type="tel" id="c-phone" name="phone" required pattern="\+375 \(\d{2}\) \d{3}-\d{2}-\d{2}" placeholder="+375 (29) 123-45-67" autocomplete="tel"></div>
+            <div class="field"><label for="c-address" class="field__label">Адрес доставки</label>
+                <textarea id="c-address" name="address" rows="2" required minlength="5" autocomplete="street-address"></textarea></div>
+            <div class="field"><label for="c-date" class="field__label">Дата доставки</label>
+                <input type="date" id="c-date" name="date" required></div>
+        </fieldset>
+        <fieldset>
+            <legend>Способ оплаты</legend>
+            <label><input type="radio" name="pay" value="cash" checked> <span>Наличными курьеру</span></label>
+            <label><input type="radio" name="pay" value="card"> <span>Картой курьеру</span></label>
+            <label><input type="radio" name="pay" value="erip"> <span>ЕРИП</span></label>
+            <p class="field__hint">Учебный проект: реальная оплата не производится, данные карт не запрашиваются.</p>
+        </fieldset>
+        <label><input type="checkbox" required> Согласен с <a href="{% url 'privacy' %}">политикой конфиденциальности</a></label>
+        <p><button type="submit" class="btn btn--big">Подтвердить и оплатить {{ to_pay }} руб.</button></p>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // минимальная дата доставки — завтра
+    (function () {
+        const input = document.getElementById('c-date');
+        const d = new Date(); d.setDate(d.getDate() + 1);
+        input.min = d.toISOString().slice(0, 10);
+        input.value = input.min;
+    })();
+</script>
+{% endblock %}

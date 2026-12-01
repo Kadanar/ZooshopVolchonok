@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Новости — Зоомагазин «Волчонок»{% endblock %}
+
+{% block content %}
+<h1>Новости и статьи</h1>
+<p class="lead-text">Советы по уходу за питомцами и новости магазина.</p>
+
+<ul class="news-list">
+    {% for article in articles %}
+    <li>
+        <article class="news-card" itemscope itemtype="https://schema.org/NewsArticle">
+            <img src="{{ article.image_url }}" alt="" class="news-card__img" width="600" height="400" itemprop="image">
+            <div class="news-card__body">
+                <time datetime="{{ article.published_at|date:'Y-m-d\TH:i' }}" itemprop="datePublished">{{ article.published_at|date:"d E Y" }}</time>
+                <h2 class="news-card__title" itemprop="headline">{{ article.title }}</h2>
+                <p class="news-card__summary" title="{{ article.summary }}" itemprop="description">{{ article.summary }}</p>
+                <a href="{% url 'news_detail' article.pk %}" class="btn">Читать далее</a>
+            </div>
+        </article>
+    </li>
+    {% empty %}
+    <li class="muted">Статей пока нет.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

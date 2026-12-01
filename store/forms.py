@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-from .models import Category, Product, Supplier, Supply, Client, Employee, Sale, SaleItem
+from .models import Category, Product, Supplier, Supply, Client, Employee, Sale, SaleItem, Review
 
 
 class CategoryForm(forms.ModelForm):
@@ -25,7 +25,7 @@ class ProductForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'price': forms.NumberInput(attrs={'class': 'form-control'}),
             'stock': forms.NumberInput(attrs={'class': 'form-control'}),
-            'category': forms.Select(attrs={'class': 'form-select'}),
+            'category': forms.Select(attrs={'class': 'form-control'}),
             'image': forms.FileInput(attrs={'class': 'form-control'}),
         }
 
@@ -69,8 +69,8 @@ class SaleForm(forms.ModelForm):
         model = Sale
         fields = ['client', 'employee', 'date']
         widgets = {
-            'client': forms.Select(attrs={'class': 'form-select'}),
-            'employee': forms.Select(attrs={'class': 'form-select'}),
+            'client': forms.Select(attrs={'class': 'form-control'}),
+            'employee': forms.Select(attrs={'class': 'form-control'}),
             'date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
         }
 
@@ -80,7 +80,28 @@ class SaleItemForm(forms.ModelForm):
         model = SaleItem
         fields = ['product', 'quantity', 'price']
         widgets = {
-            'product': forms.Select(attrs={'class': 'form-select'}),
+            'product': forms.Select(attrs={'class': 'form-control'}),
             'quantity': forms.NumberInput(attrs={'class': 'form-control'}),
             'price': forms.NumberInput(attrs={'class': 'form-control'}),
         }
+
+
+class ReviewForm(forms.ModelForm):
+    RATING_CHOICES = [(i, '★' * i) for i in range(5, 0, -1)]
+    rating = forms.TypedChoiceField(choices=RATING_CHOICES, coerce=int, initial=5,
+                                    widget=forms.RadioSelect, label='Оценка')
+
+    class Meta:
+        model = Review
+        fields = ['rating', 'text']
+        widgets = {
+            'text': forms.Textarea(attrs={'rows': 5, 'minlength': 10, 'maxlength': 1000,
+                                          'placeholder': 'Расскажите о покупке…'}),
+        }
+        labels = {'text': 'Текст отзыва'}
+
+    def clean_text(self):
+        text = self.cleaned_data['text'].strip()
+        if len(text) < 10:
+            raise ValidationError('Отзыв должен содержать не менее 10 символов.')
+        return text

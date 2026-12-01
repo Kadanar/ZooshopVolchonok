@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Контакты — Зоомагазин «Волчонок»{% endblock %}
+
+{% block content %}
+<h1>Контакты</h1>
+<p class="lead-text">Магазин: г. Минск, ул. Сурганова, 57. Ежедневно с 9:00 до 21:00.</p>
+
+<ul class="team">
+    {% for c in contacts %}
+    <li class="team__member" itemscope itemtype="https://schema.org/Person">
+        <img src="{{ c.photo_url }}" alt="Фото: {{ c.full_name }}" class="team__photo" width="160" height="160" itemprop="image">
+        <div class="team__info">
+            <h2 class="team__name" itemprop="name">{{ c.full_name }}</h2>
+            <p class="team__position" itemprop="jobTitle">{{ c.position }}</p>
+            <p class="team__duties">{{ c.duties }}</p>
+            <p class="team__links">
+                <a href="{{ c.phone_href }}" itemprop="telephone">{{ c.phone }}</a><br>
+                <a href="mailto:{{ c.email }}" itemprop="email">{{ c.email }}</a>
+            </p>
+        </div>
+    </li>
+    {% empty %}
+    <li class="muted">Контакты пока не добавлены.</li>
+    {% endfor %}
+</ul>
+
+<section class="section">
+    <h2>Как нас найти</h2>
+    <iframe class="map" title="Карта: зоомагазин «Волчонок»" src="https://www.openstreetmap.org/export/embed.html?bbox=27.575%2C53.922%2C27.605%2C53.934&amp;layer=mapnik&amp;marker=53.928%2C27.590" width="800" height="360"></iframe>
+    <p><a href="https://www.openstreetmap.org/?mlat=53.928&amp;mlon=27.590#map=16/53.928/27.590" target="_blank" rel="noopener">Открыть карту в новой вкладке</a></p>
+</section>
+{% endblock %}

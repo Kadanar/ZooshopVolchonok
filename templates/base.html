@@ -1,93 +1,153 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ru">
+{% load static %}<!DOCTYPE html>
+<html lang="ru" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Зоомагазин{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="{% static 'css/style.css' %}" rel="stylesheet">
-</head>
-<body>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Зоомагазин «Волчонок»{% endblock %}</title>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-success">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="/">
-            <i class="bi bi-shop"></i> Зоомагазин
+    <!-- Метаданные для поисковых систем -->
+    <meta name="description" content="{% block meta_description %}Зоомагазин «Волчонок» в Минске: корма, игрушки, витамины и аксессуары для собак и кошек. Доставка по Беларуси.{% endblock %}">
+    <meta name="keywords" content="зоомагазин, Волчонок, корм для собак, корм для кошек, игрушки для животных, Минск">
+    <meta name="author" content="Зоомагазин «Волчонок»">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#1f6f5c">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Волчонок">
+    <meta property="og:title" content="{% block og_title %}Зоомагазин «Волчонок»{% endblock %}">
+    <meta property="og:description" content="Всё для ваших питомцев: корма, игрушки, аксессуары.">
+    <meta property="og:image" content="{% static 'img/logo.svg' %}">
+    <meta property="og:locale" content="ru_RU">
+
+    <!-- Иконка сайта -->
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="32x32">
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+
+    <!-- Шрифты из службы шрифтов Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body itemscope itemtype="https://schema.org/PetStore" class="{% block body_class %}{% endblock %}">
+
+<a class="skip-link" href="#main" accesskey="s">Перейти к содержимому</a>
+
+<!-- Верхняя полоса: таймер акции и настройки отображения -->
+<div class="topbar">
+    <div class="container topbar__inner">
+        <p class="topbar__timer" id="countdown" aria-live="polite">
+            До конца персональной скидки: <time id="countdown-value" datetime="PT1H">01:00:00</time>
+        </p>
+        <label class="topbar__settings">
+            <input type="checkbox" id="settings-toggle"> Настройки отображения
+        </label>
+    </div>
+    <div class="container" id="settings-panel" hidden></div>
+</div>
+
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a href="{% url 'home' %}" class="brand" itemprop="url">
+            <img src="{% static 'img/logo.svg' %}" alt="Логотип зоомагазина «Волчонок»" width="64" height="64" class="brand__logo" itemprop="logo">
+            <span class="brand__text">
+                <span class="brand__name" itemprop="name">Волчонок</span>
+                <span class="brand__tagline" itemprop="slogan">зоомагазин для всей стаи</span>
+            </span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="/">Главная</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/products/">Товары</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/categories/">Категории</a>
-                </li>
-                {% if user.is_authenticated %}
-                <li class="nav-item">
-                    <a class="nav-link" href="/cabinet/">Личный кабинет</a>
-                </li>
-                {% endif %}
-                {% if user.is_staff %}
-                <li class="nav-item">
-                    <a class="nav-link" href="/suppliers/">Поставщики</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/statistics/">Статистика</a>
-                </li>
-                {% endif %}
-            </ul>
-            <ul class="navbar-nav">
-                {% if user.is_authenticated %}
-                <li class="nav-item">
-                    <span class="nav-link text-white">
-                        <i class="bi bi-person-circle"></i> {{ user.username }}
-                    </span>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/logout/">Выйти</a>
-                </li>
-                {% else %}
-                <li class="nav-item">
-                    <a class="nav-link" href="/login/">Войти</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/register/">Регистрация</a>
-                </li>
-                {% endif %}
-            </ul>
-        </div>
+        <address class="site-header__contacts">
+            <a href="tel:+375291001001" itemprop="telephone">+375 (29) 100-10-01</a><br>
+            <small>ежедневно 9:00–21:00</small>
+        </address>
+    </div>
+</header>
+
+<!-- Горизонтальная навигация (фиксируется при прокрутке) -->
+<nav class="main-nav" aria-label="Главное меню">
+    <div class="container main-nav__inner">
+        <button class="main-nav__burger" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" title="Меню">☰ Меню</button>
+        <ul class="main-nav__menu" id="nav-menu">
+            <li><a href="{% url 'home' %}">Главная</a></li>
+            <li><a href="{% url 'product_list' %}">Каталог</a></li>
+            <li><a href="{% url 'about' %}">О компании</a></li>
+            <li><a href="{% url 'news_list' %}">Новости</a></li>
+            <li><a href="{% url 'faq' %}">Словарь</a></li>
+            <li><a href="{% url 'contacts' %}">Контакты</a></li>
+            <li><a href="{% url 'vacancies' %}">Вакансии</a></li>
+            <li><a href="{% url 'reviews' %}">Отзывы</a></li>
+            <li><a href="{% url 'promocodes' %}">Промокоды</a></li>
+            {% if user.is_staff %}
+            <li><a href="{% url 'supplier_list' %}">Поставщики</a></li>
+            <li><a href="{% url 'statistics' %}">Статистика</a></li>
+            {% endif %}
+        </ul>
+        <ul class="main-nav__user">
+            <li><a href="{% url 'cart' %}" class="cart-link" title="Корзина">🛒 Корзина{% if cart_count %} <span class="cart-link__count">{{ cart_count }}</span>{% endif %}</a></li>
+            {% if user.is_authenticated %}
+            <li><a href="{% url 'cabinet' %}" title="Личный кабинет">👤 {{ user.username }}</a></li>
+            <li><a href="{% url 'logout' %}">Выйти</a></li>
+            {% else %}
+            <li><a href="{% url 'login' %}">Войти</a></li>
+            <li><a href="{% url 'register' %}">Регистрация</a></li>
+            {% endif %}
+        </ul>
     </div>
 </nav>
 
-<div class="container mt-4">
+<main id="main" class="container page">
     {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        {% endfor %}
+    <div role="status">
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="message message--{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
     {% endif %}
 
-    {% block content %}
-    {% endblock %}
-</div>
+    {% block content %}{% endblock %}
+</main>
 
-<footer class="bg-success text-white mt-5 py-3">
-    <div class="container text-center">
-        <p class="mb-0">&copy; 2026 Зоомагазин. Все права защищены.</p>
+<footer class="site-footer">
+    <div class="container site-footer__grid">
+        <section>
+            <h2 class="site-footer__title">Волчонок</h2>
+            <p itemprop="description">Зоомагазин с 2019 года. Корма, игрушки, витамины и аксессуары для собак и кошек.</p>
+            <address itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+                <span itemprop="addressCountry">Беларусь</span>,
+                <span itemprop="postalCode">220012</span>,
+                <span itemprop="addressLocality">г. Минск</span>,
+                <span itemprop="streetAddress">ул. Сурганова, 57</span><br>
+                <a href="mailto:info@volchonok.by" itemprop="email">info@volchonok.by</a>
+            </address>
+            <meta itemprop="openingHours" content="Mo-Su 09:00-21:00">
+            <meta itemprop="priceRange" content="$$">
+        </section>
+        <!-- Вертикальная навигация -->
+        <nav aria-label="Информация">
+            <h2 class="site-footer__title">Покупателям</h2>
+            <ul class="vertical-nav">
+                <li><a href="{% url 'promocodes' %}">Промокоды и купоны</a></li>
+                <li><a href="{% url 'faq' %}">Частые вопросы</a></li>
+                <li><a href="{% url 'privacy' %}">Политика конфиденциальности</a></li>
+                <li><a href="{% static 'docs/price-list.pdf' %}" download="volchonok-price.pdf">Скачать прайс-лист (PDF)</a></li>
+            </ul>
+        </nav>
+        <nav aria-label="Учебные страницы">
+            <h2 class="site-footer__title">Для преподавателя</h2>
+            <ul class="vertical-nav">
+                <li><a href="{% url 'html_demo' %}">Демонстрация HTML-тегов</a></li>
+                <li><a href="{% url 'js_lab' %}">JS-лаборатория</a></li>
+                <li><a href="https://github.com/Kadanar/ZooshopVolchonok" target="_blank" rel="noopener">Исходный код на GitHub</a></li>
+            </ul>
+        </nav>
     </div>
+    <p class="site-footer__copy">&copy; <time datetime="2026">2026</time> Зоомагазин «Волчонок». Все права защищены.</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

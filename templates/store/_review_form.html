@@ -1,0 +1,24 @@
+<form method="post" action="{% url 'review_add' %}" class="review-form form">
+    {% csrf_token %}
+    <fieldset>
+        <legend>Ваш отзыв</legend>
+        <p class="review-form__user">Автор: <b>{{ user.username }}</b></p>
+        <div class="field">
+            <span class="field__label">Оценка</span>
+            <div class="rating-input">
+                {% for value, label in form.fields.rating.choices %}
+                <label><input type="radio" name="rating" value="{{ value }}" required{% if form.rating.value|stringformat:'s' == value|stringformat:'s' %} checked{% endif %}> <span>{{ label }}</span></label>
+                {% endfor %}
+            </div>
+            {% for e in form.rating.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="field">
+            <label for="id_text" class="field__label">Текст отзыва</label>
+            <textarea name="text" id="id_text" rows="5" minlength="10" maxlength="1000" required placeholder="Расскажите о покупке…">{{ form.text.value|default:'' }}</textarea>
+            <p class="field__hint"><span id="text-counter">0</span> / 1000 символов, минимум 10</p>
+            {% for e in form.text.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
+        </div>
+        <button type="submit" class="btn">Отправить</button>
+        <button type="reset" class="btn btn--ghost">Очистить</button>
+    </fieldset>
+</form>

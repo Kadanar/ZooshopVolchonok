@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: zooshop
+    name: zooshop-volchonok
     env: python
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
     startCommand: gunicorn zooshop.wsgi:application

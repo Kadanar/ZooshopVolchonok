@@ -28,6 +28,27 @@ urlpatterns = [
     path('cabinet/', views.cabinet, name='cabinet'),
     path('statistics/', views.statistics, name='statistics'),
 
+    # Контрольная работа: новые страницы
+    path('about/', views.about, name='about'),
+    path('news/', views.news_list, name='news_list'),
+    path('news/<int:pk>/', views.news_detail, name='news_detail'),
+    path('faq/', views.faq, name='faq'),
+    path('contacts/', views.contacts, name='contacts'),
+    path('privacy/', views.privacy, name='privacy'),
+    path('vacancies/', views.vacancies, name='vacancies'),
+    path('reviews/', views.reviews, name='reviews'),
+    path('reviews/add/', views.review_add, name='review_add'),
+    path('promocodes/', views.promocodes, name='promocodes'),
+    path('html-demo/', views.html_demo, name='html_demo'),
+    path('js-lab/', views.js_lab, name='js_lab'),
+
+    # Корзина и оплата
+    path('cart/', views.cart_view, name='cart'),
+    path('cart/add/<int:pk>/', views.cart_add, name='cart_add'),
+    path('cart/update/<int:pk>/', views.cart_update, name='cart_update'),
+    path('cart/remove/<int:pk>/', views.cart_remove, name='cart_remove'),
+    path('checkout/', views.checkout, name='checkout'),
+
     # Авторизация
     path('register/', views.register, name='register'),
     path('login/', views.login_view, name='login'),

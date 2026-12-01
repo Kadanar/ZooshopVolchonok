@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#bfe3f2"/>
+  <rect y="430" width="960" height="110" fill="#8bbf6a"/>
+  <rect x="230" y="170" width="500" height="270" fill="#fff6e4" stroke="#56657a" stroke-width="6"/>
+  <polygon points="200,180 480,60 760,180" fill="#c25b2a"/>
+  <rect x="270" y="210" width="140" height="110" fill="#bfe3f2" stroke="#56657a" stroke-width="5"/>
+  <rect x="550" y="210" width="140" height="110" fill="#bfe3f2" stroke="#56657a" stroke-width="5"/>
+  <rect x="430" y="270" width="100" height="170" fill="#8c6420"/>
+  <rect x="340" y="120" width="280" height="54" rx="10" fill="#f6b94a"/>
+  <text x="480" y="158" font-family="Comfortaa, Arial, sans-serif" font-size="34" font-weight="700" fill="#3b2a20" text-anchor="middle">ВОЛЧОНОК</text>
+  <circle cx="820" cy="90" r="50" fill="#ffd95a"/>
+  <text x="480" y="510" font-family="Arial" font-size="28" fill="#2f5d1f" text-anchor="middle">Версия для широких экранов (960px)</text>
+</svg>

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} — Волчонок{% endblock %}
+{% block meta_description %}{{ article.summary }}{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигационная цепочка">
+    <ol>
+        <li><a href="{% url 'home' %}">Главная</a></li>
+        <li><a href="{% url 'news_list' %}">Новости</a></li>
+        <li aria-current="page">{{ article.title }}</li>
+    </ol>
+</nav>
+
+<article class="article" itemscope itemtype="https://schema.org/NewsArticle">
+    <header>
+        <h1 itemprop="headline">{{ article.title }}</h1>
+        <p class="muted">Опубликовано <time datetime="{{ article.published_at|date:'Y-m-d\TH:i' }}" itemprop="datePublished">{{ article.published_at|date:"d E Y, H:i" }}</time></p>
+    </header>
+    <figure class="article__figure">
+        <img src="{{ article.image_url }}" alt="{{ article.title }}" width="600" height="400" itemprop="image">
+        <figcaption>{{ article.summary }}</figcaption>
+    </figure>
+    <div class="article__text" itemprop="articleBody">
+        {% for p in article.paragraphs %}<p>{{ p }}</p>{% endfor %}
+    </div>
+</article>
+
+{% if others %}
+<aside class="section">
+    <h2>Читайте также</h2>
+    <ul class="link-list">
+        {% for a in others %}<li><a href="{% url 'news_detail' a.pk %}">{{ a.title }}</a></li>{% endfor %}
+    </ul>
+</aside>
+{% endif %}
+{% endblock %}

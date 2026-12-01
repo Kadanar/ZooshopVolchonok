@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Промокоды и купоны — Волчонок{% endblock %}
+
+{% block content %}
+<h1>Промокоды и купоны</h1>
+<p class="lead-text">Введите промокод в корзине при оформлении заказа — скидка рассчитается автоматически.</p>
+
+<section class="section">
+    <h2>Действующие</h2>
+    <ul class="coupons">
+        {% for p in active %}
+        <li class="coupon">
+            <span class="coupon__discount">−{{ p.discount }}%</span>
+            <span class="coupon__body">
+                <code class="coupon__code">{{ p.code }}</code>
+                <span>{{ p.description }}</span>
+                <small>до <time datetime="{{ p.valid_until|date:'Y-m-d' }}">{{ p.valid_until|date:"d.m.Y" }}</time></small>
+            </span>
+            <button type="button" class="btn btn--small copy-code" data-code="{{ p.code }}">Копировать</button>
+        </li>
+        {% empty %}
+        <li class="muted">Сейчас действующих промокодов нет.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+{% if upcoming %}
+<section class="section">
+    <h2>Скоро</h2>
+    <ul class="coupons">
+        {% for p in upcoming %}
+        <li class="coupon coupon--soon">
+            <span class="coupon__discount">−{{ p.discount }}%</span>
+            <span class="coupon__body"><code class="coupon__code">{{ p.code }}</code> <span>{{ p.description }}</span>
+            <small>с <time datetime="{{ p.valid_from|date:'Y-m-d' }}">{{ p.valid_from|date:"d.m.Y" }}</time></small></span>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="section">
+    <h2>Архив</h2>
+    <table class="data-table">
+        <caption>Завершённые акции</caption>
+        <thead><tr><th scope="col">Код</th><th scope="col">Описание</th><th scope="col">Скидка</th><th scope="col">Период</th></tr></thead>
+        <tbody>
+            {% for p in archive %}
+            <tr><td><del>{{ p.code }}</del></td><td>{{ p.description }}</td><td>{{ p.discount }}%</td><td>{{ p.valid_from|date:"d.m.Y" }} — {{ p.valid_until|date:"d.m.Y" }}</td></tr>
+            {% empty %}
+            <tr><td colspan="4">Архив пуст.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

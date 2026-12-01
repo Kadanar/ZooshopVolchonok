@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}JS-лаборатория — Зоомагазин «Волчонок»{% endblock %}
+
+{% block content %}
+<h1>JS-лаборатория</h1>
+<p class="lead-text">Задания по JavaScript, не связанные с интерактивностью сайта (задание 3, пункты 7, 9–11).</p>
+
+<!-- п.7 Возраст и день недели -->
+<section class="panel lab" id="lab-age">
+    <h2>7. Проверка возраста</h2>
+    <form id="age-form" class="form-inline">
+        <label for="age-date">Дата рождения:</label>
+        <input type="date" id="age-date" required min="1900-01-01">
+        <button type="submit" class="btn">Проверить</button>
+    </form>
+    <output id="age-output" for="age-date" class="lab__output"></output>
+</section>
+
+<!-- п.9 Таблица -->
+<section class="panel lab" id="lab-table">
+    <h2>9. Квадратная таблица случайных чисел</h2>
+    <form id="matrix-form" class="form-inline">
+        <label for="matrix-size">Размер:</label>
+        <input type="number" id="matrix-size" min="1" max="12" value="5" required>
+        <label for="matrix-limit">Не более n выделенных в ряду/столбце:</label>
+        <input type="number" id="matrix-limit" min="1" max="12" value="2" required>
+        <button type="submit" class="btn">Создать</button>
+        <button type="button" class="btn btn--ghost" id="matrix-transpose">Транспонировать</button>
+        <button type="button" class="btn btn--ghost" id="matrix-add-row">＋ Ряд</button>
+        <button type="button" class="btn btn--ghost" id="matrix-add-col">＋ Колонка</button>
+    </form>
+    <p class="field__hint">Клик по ячейке — выделение (чётные — зелёным, нечётные — оранжевым). Нельзя выделить соседей слева и справа и больше n ячеек в ряду или столбце.</p>
+    <div id="matrix-wrap" class="matrix-wrap"></div>
+    <output id="matrix-msg" class="lab__output"></output>
+</section>
+
+<!-- п.10 Классы -->
+<section class="panel lab" id="lab-classes">
+    <h2>10. Классы и наследование: товар → корм</h2>
+    <div class="lab__cols">
+        <form id="class-form" class="form">
+            <div class="field"><label for="cl-name" class="field__label">Название</label><input id="cl-name" value="Royal Canin Medium" required></div>
+            <div class="field"><label for="cl-price" class="field__label">Цена, руб.</label><input id="cl-price" type="number" min="0" step="0.01" value="45.90" required></div>
+            <div class="field"><label for="cl-weight" class="field__label">Вес упаковки, кг</label><input id="cl-weight" type="number" min="0.1" step="0.1" value="3" required></div>
+            <div class="field"><label for="cl-animal" class="field__label">Для кого</label>
+                <select id="cl-animal"><option value="собак">собак</option><option value="кошек">кошек</option></select></div>
+            <div class="field"><label for="cl-mode" class="field__label">Реализация</label>
+                <select id="cl-mode"><option value="class">class / extends</option><option value="proto">прототипы (функциональный стиль)</option></select></div>
+            <button type="submit" class="btn">Создать и проверить</button>
+        </form>
+        <pre class="listing lab__log" id="class-log" aria-live="polite"></pre>
+    </div>
+</section>
+
+<!-- п.11 Вариант 4 -->
+<section class="panel lab" id="lab-export">
+    <h2>11. Вариант 4: экспорт товаров</h2>
+    <p>Дан ассоциативный массив со сведениями об экспортируемых товарах: наименование товара, страна-импортёр и объём партии в штуках. Найти страны, в которые экспортируется данный товар, и общий объём его экспорта.</p>
+    <div class="lab__cols">
+        <form id="export-add" class="form">
+            <fieldset>
+                <legend>Добавить поставку</legend>
+                <div class="field"><label for="ex-product" class="field__label">Товар</label><input id="ex-product" list="ex-products" required></div>
+                <div class="field"><label for="ex-country" class="field__label">Страна</label><input id="ex-country" required></div>
+                <div class="field"><label for="ex-volume" class="field__label">Объём, шт.</label><input id="ex-volume" type="number" min="1" step="1" required></div>
+                <button type="submit" class="btn">Добавить</button>
+            </fieldset>
+        </form>
+        <form id="export-search" class="form">
+            <fieldset>
+                <legend>Поиск по товару</legend>
+                <div class="field"><label for="ex-query" class="field__label">Наименование товара</label>
+                    <input id="ex-query" list="ex-products" required>
+                    <datalist id="ex-products"></datalist></div>
+                <button type="submit" class="btn">Найти</button>
+            </fieldset>
+            <output id="export-result" class="lab__output" for="ex-query"></output>
+        </form>
+    </div>
+    <table class="data-table" id="export-table">
+        <caption>Исходные данные</caption>
+        <thead><tr><th scope="col">№</th><th scope="col">Товар</th><th scope="col">Страна</th><th scope="col">Объём, шт.</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/lab.js' %}"></script>
+{% endblock %}
