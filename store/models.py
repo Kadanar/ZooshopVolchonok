@@ -13,6 +13,10 @@ phone_validator = RegexValidator(
 class Category(models.Model):
     """Категория товара"""
     name = models.CharField(max_length=100, verbose_name='Название')
+    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True,
+                               related_name='children', verbose_name='Родительская категория')
+    slug = models.SlugField(max_length=60, blank=True, verbose_name='Код (для картинки)')
+    order = models.PositiveSmallIntegerField(default=0, verbose_name='Порядок')
     description = models.TextField(blank=True, verbose_name='Описание')
     image = models.ImageField(upload_to='categories/', blank=True, null=True, verbose_name='Изображение')
     image_url = models.URLField(blank=True, null=True, verbose_name='URL изображения')
@@ -20,10 +24,14 @@ class Category(models.Model):
     class Meta:
         verbose_name = 'Категория'
         verbose_name_plural = 'Категории'
-        ordering = ['name']
+        ordering = ['order', 'name']
 
     def __str__(self):
-        return self.name
+        return f'{self.parent.name} → {self.name}' if self.parent_id else self.name
+
+    def family_ids(self):
+        """id категории и всех её подкатегорий"""
+        return [self.pk] + list(self.children.values_list('pk', flat=True))
 
     def get_image(self):
         if self.image:
@@ -34,7 +42,13 @@ class Category(models.Model):
 
     def static_image(self):
         """Картинка категории из static (сгенерированная SVG)"""
-        return static_url(CATEGORY_IMAGES.get(self.name, 'img/categories/default.svg'))
+        if self.slug:
+            return static_url(f'img/categories/{self.slug}.svg')
+        if self.name in CATEGORY_IMAGES:
+            return static_url(CATEGORY_IMAGES[self.name])
+        if self.parent_id:
+            return self.parent.static_image()
+        return static_url('img/categories/default.svg')
 
     def image_or_static(self):
         return self.get_image() or self.static_image()
@@ -43,6 +57,7 @@ class Category(models.Model):
 CATEGORY_IMAGES = {
     'Аксессуары': 'img/categories/accessories.svg',
     'Витамины': 'img/categories/vitamins.svg',
+    'Здоровье и уход': 'img/categories/vitamins.svg',
     'Игрушки': 'img/categories/toys.svg',
     'Корм для кошек': 'img/categories/cat-food.svg',
     'Корм для собак': 'img/categories/dog-food.svg',
@@ -80,6 +95,7 @@ class Product(models.Model):
                                        related_name='products', verbose_name='Поставщики')
     image = models.ImageField(upload_to='products/', blank=True, null=True, verbose_name='Изображение')
     image_url = models.URLField(blank=True, null=True, verbose_name='URL изображения')
+    picture = models.CharField(max_length=200, blank=True, verbose_name='Картинка (путь в static)')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата добавления')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата изменения')
 
@@ -101,6 +117,8 @@ class Product(models.Model):
     def image_or_static(self):
         if self.get_image():
             return self.get_image()
+        if self.picture:
+            return static_url(self.picture)
         if self.category:
             return self.category.static_image()
         return static_url('img/categories/default.svg')

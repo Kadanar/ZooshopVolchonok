@@ -4,17 +4,25 @@
 
 {% block content %}
 <h1>Категории товаров</h1>
-<ul class="catalog-grid">
-    {% for category in categories %}
-    <li class="product-card tilt">
-        <a href="{% url 'product_list' %}?category={{ category.pk }}" class="product-card__link">
-            <img src="{{ category.image_or_static }}" alt="{{ category.name }}" class="product-card__img" width="400" height="300">
-            <h2 class="product-card__title">{{ category.name }}</h2>
-        </a>
-        <p class="product-card__desc">{{ category.description }}</p>
-    </li>
-    {% empty %}
-    <li class="muted">Категории пока не добавлены.</li>
-    {% endfor %}
-</ul>
+{% for category in categories %}
+<section class="category-section">
+    <header class="section__header">
+        <h2><a href="{% url 'product_list' %}?category={{ category.pk }}">{{ category.name }}</a></h2>
+        <p class="muted">{{ category.description }}</p>
+    </header>
+    <ul class="catalog-grid catalog-grid--small">
+        {% for sub in category.children.all %}
+        <li class="product-card tilt">
+            <a href="{% url 'product_list' %}?category={{ sub.pk }}" class="product-card__link">
+                <img src="{{ sub.image_or_static }}" alt="" class="product-card__img" width="400" height="300">
+                <h3 class="product-card__title">{{ sub.name }}</h3>
+            </a>
+            <p class="product-card__desc">{{ sub.products.count }} товаров</p>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% empty %}
+<p class="muted">Категории пока не добавлены.</p>
+{% endfor %}
 {% endblock %}

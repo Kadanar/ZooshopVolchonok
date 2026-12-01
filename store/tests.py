@@ -104,8 +104,13 @@ class ProductListViewTest(TestCase):
         self.assertTemplateUsed(response, 'store/product_list.html')
 
     def test_product_list_contains_product(self):
+        # каталог разбит на страницы, поэтому ищем товар во всех страницах
         response = self.client.get(reverse('product_list'))
-        self.assertContains(response, 'Тестовый товар')
+        found = False
+        for n in response.context['page'].paginator.page_range:
+            if 'Тестовый товар' in self.client.get(reverse('product_list'), {'page': n}).content.decode():
+                found = True
+        self.assertTrue(found)
 
     def test_product_list_search(self):
         response = self.client.get(reverse('product_list'), {'q': 'Тестовый'})
@@ -391,3 +396,34 @@ class CartTest(TestCase):
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 1)
         self.assertEqual(self.client.session['cart'], {})
+
+
+class CatalogTreeTest(TestCase):
+    """Подкатегории, фильтр по разделу и цене, поиск без учёта регистра"""
+
+    def test_catalog_seeded(self):
+        self.assertGreaterEqual(Product.objects.count(), 100)
+        balls = Category.objects.get(slug='balls')
+        self.assertGreaterEqual(balls.products.count(), 8)
+        self.assertEqual(balls.parent.slug, 'toys')
+
+    def test_top_category_includes_children(self):
+        toys = Category.objects.get(slug='toys')
+        response = self.client.get(reverse('product_list'), {'category': toys.pk})
+        expected = Product.objects.filter(category__parent=toys).count()
+        self.assertEqual(response.context['total_found'], expected)
+        self.assertEqual(len(response.context['subcategories']), toys.children.count())
+
+    def test_search_case_insensitive(self):
+        response = self.client.get(reverse('product_list'), {'q': 'мяч'})
+        self.assertGreaterEqual(response.context['total_found'], 8)
+
+    def test_price_filter(self):
+        response = self.client.get(reverse('product_list'), {'min': '50', 'max': '100'})
+        for p in response.context['products']:
+            self.assertTrue(50 <= p.price <= 100)
+
+    def test_every_product_has_own_picture(self):
+        pictures = list(Product.objects.exclude(picture='').values_list('picture', flat=True))
+        self.assertEqual(len(pictures), len(set(pictures)))
+        self.assertEqual(Product.objects.filter(picture='').count(), 0)
