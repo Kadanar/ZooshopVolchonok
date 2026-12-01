@@ -4,7 +4,7 @@
 Проект основан на ИПР по ИГИ (Django-приложение «Зоомагазин»).
 
 - Репозиторий: https://github.com/Kadanar/ZooshopVolchonok
-- Хостинг: _ссылка появится после деплоя на Render_
+- Хостинг: https://zooshopvolchonok.onrender.com
 
 ## Запуск
 
