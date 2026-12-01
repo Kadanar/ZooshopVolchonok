@@ -83,15 +83,31 @@
 
 <!-- Анимация при прокрутке -->
 <section class="section scroll-gallery" aria-labelledby="gallery-title">
-    <h2 id="gallery-title">Наши питомцы и их любимые товары</h2>
+    <h2 id="gallery-title">Что выбирают наши питомцы</h2>
+    <p class="muted">Популярные разделы каталога — нажмите на карточку, чтобы перейти к товарам.</p>
     <div class="scroll-gallery__row">
-        <img src="{% static 'img/news/puppy-food.svg' %}" alt="Щенок и миска с кормом" class="reveal reveal--left" width="600" height="400" loading="lazy">
-        <img src="{% static 'img/news/cat-water.svg' %}" alt="Кошка и вода" class="reveal reveal--up" width="600" height="400" loading="lazy">
-        <img src="{% static 'img/news/new-toys.svg' %}" alt="Игрушки" class="reveal reveal--right" width="600" height="400" loading="lazy">
+        {% for g in gallery_top %}
+        <a href="{{ g.url }}" class="gallery-tile reveal {{ g.animation }}">
+            <img src="{% static g.image %}" alt="" width="600" height="400" loading="lazy">
+            <span class="gallery-tile__caption">
+                <b>{{ g.title }}</b>
+                <span>{{ g.text }}</span>
+                <span class="gallery-tile__more">Смотреть товары →</span>
+            </span>
+        </a>
+        {% endfor %}
     </div>
     <div class="scroll-gallery__row">
-        <img src="{% static 'img/news/scratcher.svg' %}" alt="Котёнок и когтеточка" class="reveal reveal--zoom" width="600" height="400" loading="lazy">
-        <img src="{% static 'img/news/winter-paws.svg' %}" alt="Собака зимой" class="reveal reveal--rotate" width="600" height="400" loading="lazy">
+        {% for g in gallery_bottom %}
+        <a href="{{ g.url }}" class="gallery-tile reveal {{ g.animation }}">
+            <img src="{% static g.image %}" alt="" width="600" height="400" loading="lazy">
+            <span class="gallery-tile__caption">
+                <b>{{ g.title }}</b>
+                <span>{{ g.text }}</span>
+                <span class="gallery-tile__more">Смотреть товары →</span>
+            </span>
+        </a>
+        {% endfor %}
     </div>
 </section>
 

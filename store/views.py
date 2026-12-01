@@ -64,10 +64,28 @@ BANNERS = [
 ]
 
 
+GALLERY = [
+    # (картинка, подпись, пояснение, категория, класс анимации)
+    ('img/news/puppy-food.svg', 'Корма для щенков и собак', 'Сухие и влажные корма для любого возраста', 'Корм для собак', 'reveal--left'),
+    ('img/news/cat-water.svg', 'Корма для кошек', 'Паучи и сухой корм, в том числе для стерилизованных', 'Корм для кошек', 'reveal--up'),
+    ('img/news/new-toys.svg', 'Игрушки', 'Мячи, канаты и дразнилки для активных игр', 'Игрушки', 'reveal--right'),
+    ('img/news/scratcher.svg', 'Аксессуары', 'Ошейники, поводки и всё для прогулок', 'Аксессуары', 'reveal--zoom'),
+    ('img/news/winter-paws.svg', 'Витамины и уход', 'Витамины, средства от блох и защита лап зимой', 'Витамины', 'reveal--rotate'),
+]
+
+
 def home(request):
     categories = Category.objects.all()
+    cat_ids = {c.name: c.pk for c in categories}
+    gallery = [
+        {'image': img, 'title': title, 'text': text, 'animation': anim,
+         'url': f'/products/?category={cat_ids[cat]}' if cat in cat_ids else '/products/'}
+        for img, title, text, cat, anim in GALLERY
+    ]
     context = {
         'categories': categories,
+        'gallery_top': gallery[:3],
+        'gallery_bottom': gallery[3:],
         'banners': BANNERS,
         'products': Product.objects.select_related('category')[:8],
         'latest_article': Article.objects.first(),
