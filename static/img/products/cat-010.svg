@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <title>Whiskas рагу с курицей</title>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e2ecfb"/><stop offset="1" stop-color="#6e9be0"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <g fill="#ffffff" opacity="0.35" transform="translate(74,68) scale(1.1) rotate(-21)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g><g fill="#ffffff" opacity="0.35" transform="translate(350,109) scale(0.9) rotate(21)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g><g fill="#ffffff" opacity="0.35" transform="translate(60,230) scale(0.8) rotate(-10.5)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g>
+  <path d="M135,70 L135,70 L148,62 L161,70 L174,62 L187,70 L200,62 L213,70 L226,62 L239,70 L252,62 L265,70 L265,70 Q272,160 258,236 Q200,248 142,236 Q128,160 135,70 Z" fill="#1b5aa6"/><ellipse cx="200" cy="160" rx="52" ry="52" fill="#fff" opacity="0.92"/><text x="200" y="98" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Whiskas</text><text x="200" y="162" font-size="58" text-anchor="middle" dominant-baseline="central">🐈</text>
+  <text x="330" y="215" font-size="46" text-anchor="middle" dominant-baseline="central">🍗</text>
+  <rect x="161.0" y="252" width="78" height="34" rx="17" fill="#fff" opacity="0.95"/><text x="200" y="275" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#1b5aa6" text-anchor="middle">Рагу</text>
+</svg>

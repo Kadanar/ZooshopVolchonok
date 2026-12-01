@@ -70,7 +70,24 @@
         <button class="main-nav__burger" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" title="Меню">☰ Меню</button>
         <ul class="main-nav__menu" id="nav-menu">
             <li><a href="{% url 'home' %}">Главная</a></li>
-            <li><a href="{% url 'product_list' %}">Каталог</a></li>
+            <li class="has-dropdown">
+                <a href="{% url 'product_list' %}" aria-haspopup="true">Каталог ▾</a>
+                <ul class="dropdown">
+                    {% for cat in nav_categories %}
+                    <li class="has-submenu">
+                        <a href="{% url 'product_list' %}?category={{ cat.pk }}">{{ cat.name }}{% if cat.children.all %} ›{% endif %}</a>
+                        {% if cat.children.all %}
+                        <ul class="submenu">
+                            {% for sub in cat.children.all %}
+                            <li><a href="{% url 'product_list' %}?category={{ sub.pk }}">{{ sub.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                    <li><a href="{% url 'category_list' %}">Все категории</a></li>
+                </ul>
+            </li>
             <li><a href="{% url 'about' %}">О компании</a></li>
             <li><a href="{% url 'news_list' %}">Новости</a></li>
             <li><a href="{% url 'faq' %}">Словарь</a></li>

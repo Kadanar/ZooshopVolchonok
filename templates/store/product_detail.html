@@ -8,6 +8,8 @@
     <ol>
         <li><a href="{% url 'home' %}">Главная</a></li>
         <li><a href="{% url 'product_list' %}">Каталог</a></li>
+        {% if product.category.parent %}<li><a href="{% url 'product_list' %}?category={{ product.category.parent.pk }}">{{ product.category.parent.name }}</a></li>{% endif %}
+        {% if product.category %}<li><a href="{% url 'product_list' %}?category={{ product.category.pk }}">{{ product.category.name }}</a></li>{% endif %}
         <li aria-current="page">{{ product.name }}</li>
     </ol>
 </nav>
@@ -17,7 +19,7 @@
         <img src="{{ product.image_or_static }}" alt="{{ product.name }}" width="400" height="300" itemprop="image">
     </figure>
     <div class="product__info">
-        <span class="product-card__category" itemprop="category">{{ product.category }}</span>
+        <span class="product-card__category" itemprop="category">{{ product.category.name }}</span>
         <h1 itemprop="name">{{ product.name }}</h1>
         <p class="muted">Артикул: <b itemprop="sku">{{ product.article }}</b></p>
         <p class="product__price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">

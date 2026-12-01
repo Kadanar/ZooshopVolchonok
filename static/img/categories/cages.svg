@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <title>Клетки и аквариумы</title>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#efe2f7"/><stop offset="1" stop-color="#a77fd0"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <g fill="#ffffff" opacity="0.3" transform="translate(60,60) scale(1.2) rotate(-15)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g><g fill="#ffffff" opacity="0.3" transform="translate(340,240) scale(1.4) rotate(20)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g><g fill="#ffffff" opacity="0.3" transform="translate(330,50) scale(0.8) rotate(10)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g>
+  <circle cx="200" cy="150" r="98" fill="#ffffff" opacity="0.55"/>
+  <text x="180" y="145" font-size="104" text-anchor="middle" dominant-baseline="central">🏠</text>
+  <text x="270" y="210" font-size="54" text-anchor="middle" dominant-baseline="central">🐹</text>
+</svg>

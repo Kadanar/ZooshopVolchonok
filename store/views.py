@@ -11,6 +11,7 @@ import logging
 from decimal import Decimal
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.core.paginator import Paginator
 
 from .models import (Category, Product, Supplier, Sale, SaleItem, Client, Employee,
                      Article, FAQ, Contact, Vacancy, Review, PromoCode, Partner)
@@ -70,12 +71,12 @@ GALLERY = [
     ('img/news/cat-water.svg', 'Корма для кошек', 'Паучи и сухой корм, в том числе для стерилизованных', 'Корм для кошек', 'reveal--up'),
     ('img/news/new-toys.svg', 'Игрушки', 'Мячи, канаты и дразнилки для активных игр', 'Игрушки', 'reveal--right'),
     ('img/news/scratcher.svg', 'Аксессуары', 'Ошейники, поводки и всё для прогулок', 'Аксессуары', 'reveal--zoom'),
-    ('img/news/winter-paws.svg', 'Витамины и уход', 'Витамины, средства от блох и защита лап зимой', 'Витамины', 'reveal--rotate'),
+    ('img/news/winter-paws.svg', 'Здоровье и уход', 'Витамины, средства от блох, груминг и гигиена', 'Здоровье и уход', 'reveal--rotate'),
 ]
 
 
 def home(request):
-    categories = Category.objects.all()
+    categories = Category.objects.filter(parent__isnull=True)
     cat_ids = {c.name: c.pk for c in categories}
     gallery = [
         {'image': img, 'title': title, 'text': text, 'animation': anim,
@@ -87,7 +88,7 @@ def home(request):
         'gallery_top': gallery[:3],
         'gallery_bottom': gallery[3:],
         'banners': BANNERS,
-        'products': Product.objects.select_related('category')[:8],
+        'products': Product.objects.select_related('category').order_by('-stock')[:8],
         'latest_article': Article.objects.first(),
         'partners': Partner.objects.all(),
         'total_products': Product.objects.count(),
@@ -101,30 +102,58 @@ def home(request):
 
 
 def product_list(request):
-    products = Product.objects.select_related('category').all()
-    categories = Category.objects.all()
+    products = Product.objects.select_related('category', 'category__parent')
+    top_categories = Category.objects.filter(parent__isnull=True).prefetch_related('children')
 
+    # категория: верхняя (вместе с подкатегориями) или подкатегория
+    current = None
     category_id = request.GET.get('category')
-    if category_id:
-        products = products.filter(category_id=category_id)
+    if category_id and category_id.isdigit():
+        current = Category.objects.filter(pk=category_id).select_related('parent').first()
+        if current:
+            products = products.filter(category_id__in=current.family_ids())
+    top = (current.parent or current) if current else None
 
-    query = request.GET.get('q')
+    # поиск (несколько вариантов регистра: SQLite сравнивает кириллицу с учётом регистра)
+    query = (request.GET.get('q') or '').strip()
     if query:
-        products = products.filter(
-            Q(name__icontains=query) |
-            Q(article__icontains=query) |
-            Q(description__icontains=query)
-        )
+        cond = Q()
+        for variant in {query, query.lower(), query.capitalize()}:
+            cond |= Q(name__icontains=variant) | Q(article__icontains=variant) | Q(description__icontains=variant)
+        products = products.filter(cond)
+
+    # фильтр по цене
+    price_min, price_max = request.GET.get('min', ''), request.GET.get('max', '')
+    try:
+        if price_min:
+            products = products.filter(price__gte=Decimal(price_min))
+        if price_max:
+            products = products.filter(price__lte=Decimal(price_max))
+    except Exception:
+        messages.error(request, 'Неверно указан диапазон цен.')
 
     sort = request.GET.get('sort', 'name')
     if sort in ['name', '-name', 'price', '-price']:
         products = products.order_by(sort)
 
+    paginator = Paginator(products, 24)
+    page = paginator.get_page(request.GET.get('page'))
+    params = request.GET.copy()
+    params.pop('page', None)
+
     context = {
-        'products': products,
-        'categories': categories,
+        'products': page.object_list,
+        'page': page,
+        'total_found': paginator.count,
+        'params': params.urlencode(),
+        'categories': top_categories,
+        'current': current,
+        'top': top,
+        'subcategories': top.children.all() if top else [],
         'selected_category': category_id,
         'query': query,
+        'price_min': price_min,
+        'price_max': price_max,
         'sort': sort,
     }
     return render(request, 'store/product_list.html', context)
@@ -136,7 +165,7 @@ def product_detail(request, pk):
 
 
 def category_list(request):
-    categories = Category.objects.all()
+    categories = Category.objects.filter(parent__isnull=True).prefetch_related('children')
     return render(request, 'store/category_list.html', {'categories': categories})
 
 

@@ -46,7 +46,7 @@
         <li class="product-card tilt" itemscope itemtype="https://schema.org/Product">
             <a href="{% url 'product_detail' product.pk %}" class="product-card__link">
                 <img src="{{ product.image_or_static }}" alt="{{ product.name }}" class="product-card__img" width="400" height="300" itemprop="image">
-                <span class="product-card__category">{{ product.category }}</span>
+                <span class="product-card__category">{{ product.category.name }}</span>
                 <h3 class="product-card__title" itemprop="name">{{ product.name }}</h3>
             </a>
             <p class="product-card__price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">

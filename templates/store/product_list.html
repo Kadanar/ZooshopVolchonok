@@ -1,6 +1,15 @@
 {% extends 'base.html' %}
 
-{% block title %}Каталог — Зоомагазин «Волчонок»{% endblock %}
+{% block title %}Каталог — Зоомагазин «Волчонок»{% if page.has_other_pages %}
+<nav class="pagination" aria-label="Страницы каталога">
+    {% if page.has_previous %}<a href="?{{ params }}{% if params %}&amp;{% endif %}page={{ page.previous_page_number }}">← Назад</a>{% endif %}
+    {% for n in page.paginator.page_range %}
+    {% if n == page.number %}<span aria-current="page">{{ n }}</span>{% else %}<a href="?{{ params }}{% if params %}&amp;{% endif %}page={{ n }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<a href="?{{ params }}{% if params %}&amp;{% endif %}page={{ page.next_page_number }}">Вперёд →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
 
 {% block content %}
 <header class="section__header">
@@ -8,9 +17,23 @@
     {% if user.is_staff %}<a href="{% url 'product_create' %}" class="btn">＋ Добавить товар</a>{% endif %}
 </header>
 
+{% if current %}
+<nav class="breadcrumbs" aria-label="Навигационная цепочка">
+    <ol>
+        <li><a href="{% url 'product_list' %}">Каталог</a></li>
+        {% if current.parent %}<li><a href="{% url 'product_list' %}?category={{ current.parent.pk }}">{{ current.parent.name }}</a></li>{% endif %}
+        <li aria-current="page">{{ current.name }}</li>
+    </ol>
+</nav>
+{% endif %}
+
 <form method="get" class="toolbar" role="search">
     {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
-    <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Поиск по названию или артикулу…" aria-label="Поиск">
+    <input type="search" name="q" value="{{ query }}" placeholder="Поиск: мяч, мята, лежанка…" aria-label="Поиск">
+    <span class="toolbar__price">Цена, руб.:
+        <input type="number" name="min" min="0" step="0.01" value="{{ price_min }}" placeholder="от" aria-label="Цена от">
+        <input type="number" name="max" min="0" step="0.01" value="{{ price_max }}" placeholder="до" aria-label="Цена до">
+    </span>
     <select name="sort" aria-label="Сортировка" onchange="this.form.submit()">
         <option value="name"{% if sort == 'name' %} selected{% endif %}>По названию (А–Я)</option>
         <option value="-name"{% if sort == '-name' %} selected{% endif %}>По названию (Я–А)</option>
@@ -20,19 +43,30 @@
     <button type="submit" class="btn">Найти</button>
 </form>
 
+<!-- Вкладки разделов -->
 <ul class="category-strip">
-    <li><a href="{% url 'product_list' %}"{% if not selected_category %} class="is-current"{% endif %}>Все</a></li>
+    <li><a href="{% url 'product_list' %}"{% if not current %} class="is-current"{% endif %}>Все</a></li>
     {% for category in categories %}
-    <li><a href="{% url 'product_list' %}?category={{ category.pk }}"{% if selected_category == category.pk|stringformat:'s' %} class="is-current"{% endif %}>{{ category.name }}</a></li>
+    <li><a href="{% url 'product_list' %}?category={{ category.pk }}"{% if top.pk == category.pk %} class="is-current"{% endif %}>{{ category.name }}</a></li>
     {% endfor %}
 </ul>
+<!-- Подвкладки выбранного раздела -->
+{% if subcategories %}
+<ul class="category-strip category-strip--sub">
+    <li><a href="{% url 'product_list' %}?category={{ top.pk }}"{% if current.pk == top.pk %} class="is-current"{% endif %}>Все в разделе</a></li>
+    {% for sub in subcategories %}
+    <li><a href="{% url 'product_list' %}?category={{ sub.pk }}"{% if current.pk == sub.pk %} class="is-current"{% endif %}>{{ sub.name }}</a></li>
+    {% endfor %}
+</ul>
+{% endif %}
+<p class="muted">Найдено товаров: {{ total_found }}</p>
 
 <ul class="catalog-grid">
     {% for product in products %}
     <li class="product-card tilt" itemscope itemtype="https://schema.org/Product">
         <a href="{% url 'product_detail' product.pk %}" class="product-card__link">
             <img src="{{ product.image_or_static }}" alt="{{ product.name }}" class="product-card__img" width="400" height="300" itemprop="image">
-            <span class="product-card__category">{{ product.category }}</span>
+            <span class="product-card__category">{{ product.category.name }}</span>
             <h2 class="product-card__title" itemprop="name">{{ product.name }}</h2>
         </a>
         <p class="product-card__article">Артикул: <span itemprop="sku">{{ product.article }}</span></p>
@@ -54,4 +88,13 @@
     <li class="muted">Товары не найдены.</li>
     {% endfor %}
 </ul>
+{% if page.has_other_pages %}
+<nav class="pagination" aria-label="Страницы каталога">
+    {% if page.has_previous %}<a href="?{{ params }}{% if params %}&amp;{% endif %}page={{ page.previous_page_number }}">← Назад</a>{% endif %}
+    {% for n in page.paginator.page_range %}
+    {% if n == page.number %}<span aria-current="page">{{ n }}</span>{% else %}<a href="?{{ params }}{% if params %}&amp;{% endif %}page={{ n }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<a href="?{{ params }}{% if params %}&amp;{% endif %}page={{ page.next_page_number }}">Вперёд →</a>{% endif %}
+</nav>
+{% endif %}
 {% endblock %}
