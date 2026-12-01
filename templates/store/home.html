@@ -115,7 +115,7 @@
 <section class="section api-row" aria-labelledby="api-title">
     <h2 id="api-title" class="visually-hidden">Сервисы для владельцев питомцев</h2>
     <article class="panel">
-        <h2>🐶 Питомец дня</h2>
+        <h3>🐶 Питомец дня</h3>
         {% if dog_image %}
         <img src="{{ dog_image }}" alt="Случайная фотография собаки" class="panel__photo" width="400" height="300">
         <p class="muted">Фото из открытого Dogs API</p>
@@ -124,7 +124,7 @@
         {% endif %}
     </article>
     <article class="panel">
-        <h2>🌤️ Погода для прогулки</h2>
+        <h3>🌤️ Погода для прогулки</h3>
         {% if weather %}
         <p class="weather__temp">{{ weather.temp }}°C</p>
         <p>{{ weather.city }}: {{ weather.description }}, влажность {{ weather.humidity }}%</p>
