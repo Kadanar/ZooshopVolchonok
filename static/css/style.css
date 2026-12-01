@@ -313,7 +313,24 @@ button:disabled, .btn[disabled] { cursor: not-allowed; opacity: .5; transform: n
 /* Анимация при прокрутке (классы ставит JS) */
 .scroll-gallery { overflow: hidden; }
 .scroll-gallery__row { display: flex; gap: 18px; margin-bottom: 18px; }
-.scroll-gallery__row img { flex: 1 1 0; min-width: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+.gallery-tile { position: relative; flex: 1 1 0; min-width: 0; display: block; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); text-decoration: none; }
+.gallery-tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.gallery-tile:hover img { transform: scale(1.06); }
+.gallery-tile__caption {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 18px;
+    background: linear-gradient(rgba(27, 59, 51, 0), rgba(27, 59, 51, .85) 45%);
+    padding-top: 28px;
+    color: #fff;
+}
+.gallery-tile__caption b { font-family: var(--font-brand); font-size: 1.15em; }
+.gallery-tile__caption span { font-size: .88em; opacity: .92; }
+.gallery-tile__more { color: var(--gold); font-weight: 700; }
+a.gallery-tile:link, a.gallery-tile:visited { color: #fff; }
 .reveal { opacity: 0; transition: opacity .9s ease, transform .9s cubic-bezier(.2, .8, .2, 1); }
 .reveal--left { transform: translateX(-120px); }
 .reveal--right { transform: translateX(120px); }
