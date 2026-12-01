@@ -1,97 +1,136 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Главная — Зоомагазин{% endblock %}
+{% block title %}Главная — Зоомагазин «Волчонок»{% endblock %}
 
 {% block content %}
 
-<div class="hero-section text-center">
-    <h1 class="display-4 fw-bold">🐾 Добро пожаловать в Зоомагазин!</h1>
-    <p class="lead">Всё необходимое для ваших питомцев</p>
-    <a href="/products/" class="btn btn-light btn-lg mt-3">
-        <i class="bi bi-grid"></i> Смотреть товары
-    </a>
-</div>
+<!-- Рекламный баннер (ротация — JS, анимация — CSS animation + transform) -->
+<section class="banner" aria-label="Реклама" id="banner">
+    <div class="banner__slides">
+        {% for b in banners %}
+        <a href="{{ b.url }}" class="banner__slide{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.counter0 }}">
+            <img src="{% static b.image %}" alt="{{ b.title }}" width="1200" height="400">
+        </a>
+        {% endfor %}
+    </div>
+    <span class="banner__badge" aria-hidden="true">🐾</span>
+    <div class="banner__dots">
+        {% for b in banners %}
+        <button type="button" class="banner__dot{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.counter0 }}" aria-label="Баннер {{ forloop.counter }}"></button>
+        {% endfor %}
+    </div>
+</section>
 
-<div class="row mb-4">
-    <div class="col-md-3">
-        <div class="stats-card">
-            <h2>{{ total_products }}</h2>
-            <p class="text-muted mb-0">Товаров</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stats-card">
-            <h2>{{ total_categories }}</h2>
-            <p class="text-muted mb-0">Категорий</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stats-card">
-            <h2>{{ total_suppliers }}</h2>
-            <p class="text-muted mb-0">Поставщиков</p>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stats-card">
-            <h2>{{ total_sales }}</h2>
-            <p class="text-muted mb-0">Продаж</p>
-        </div>
-    </div>
-</div>
+{% if user.is_staff %}
+<form class="banner-admin" id="banner-admin" onsubmit="return false">
+    <label for="banner-interval">Интервал смены баннеров (администратор), сек.:</label>
+    <input type="number" id="banner-interval" min="1" max="60" step="1" value="5" required>
+    <output id="banner-state">ротация идёт</output>
+</form>
+{% endif %}
 
-<div class="row mb-4">
-    <div class="col-md-6">
-        <div class="card mb-4">
-            <div class="card-body">
-                <h3 class="mb-3">🐶 Случайное фото питомца</h3>
-                {% if dog_image %}
-                    <img src="{{ dog_image }}" class="img-fluid rounded" style="max-height:300px; object-fit:cover;" alt="Собака">
-                {% endif %}
-                <p class="card-text text-muted mt-2">Случайное фото из Dogs API</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card mb-4">
-            <div class="card-body">
-                <h3 class="mb-3">🌤️ Погода в Минске</h3>
-                {% if weather %}
-                    <h5>{{ weather.city }}</h5>
-                    <p>
-                        <i class="bi bi-thermometer"></i> Температура: <strong>{{ weather.temp }}°C</strong><br>
-                        <i class="bi bi-cloud"></i> {{ weather.description }}<br>
-                        <i class="bi bi-droplet"></i> Влажность: {{ weather.humidity }}%
-                    </p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-</div>
+<section class="intro">
+    <h1 class="intro__title">Зоомагазин «<span class="company-name">Волчонок</span>»</h1>
+    <p class="intro__lead">Корма, игрушки, витамины и аксессуары для собак и кошек. <strong>Доставка по Минску в день заказа.</strong></p>
+</section>
 
-<h3 class="mb-3">Категории товаров</h3>
-<div class="row">
-    {% for category in categories %}
-    <div class="col-md-3 mb-4">
-        <div class="card h-100">
-            {% if category.get_image %}
-                <img src="{{ category.get_image }}" class="card-img-top" alt="{{ category.name }}">
-            {% else %}
-                <div class="card-img-top bg-success d-flex align-items-center justify-content-center" style="height:200px">
-                    <i class="bi bi-tag text-white" style="font-size:3rem"></i>
-                </div>
-            {% endif %}
-            <div class="card-body">
-                <h5 class="card-title">{{ category.name }}</h5>
-                <p class="card-text text-muted">{{ category.description|truncatewords:10 }}</p>
-                <a href="/products/?category={{ category.pk }}" class="btn btn-success btn-sm">
-                    Смотреть товары
-                </a>
-            </div>
+<!-- Каталог товаров (CSS Grid) -->
+<section class="section" aria-labelledby="catalog-title">
+    <header class="section__header">
+        <h2 id="catalog-title">Каталог товаров</h2>
+        <a href="{% url 'product_list' %}" class="btn btn--ghost">Весь каталог →</a>
+    </header>
+    <ul class="catalog-grid">
+        {% for product in products %}
+        <li class="product-card tilt" itemscope itemtype="https://schema.org/Product">
+            <a href="{% url 'product_detail' product.pk %}" class="product-card__link">
+                <img src="{{ product.image_or_static }}" alt="{{ product.name }}" class="product-card__img" width="400" height="300" itemprop="image">
+                <span class="product-card__category">{{ product.category }}</span>
+                <h3 class="product-card__title" itemprop="name">{{ product.name }}</h3>
+            </a>
+            <p class="product-card__price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                <span itemprop="price" content="{{ product.price|stringformat:'s' }}">{{ product.price }}</span>
+                <span itemprop="priceCurrency" content="BYN">руб.</span>
+            </p>
+        </li>
+        {% endfor %}
+    </ul>
+    <h3 class="subheading">Категории</h3>
+    <ul class="category-strip">
+        {% for category in categories %}
+        <li><a href="{% url 'product_list' %}?category={{ category.pk }}">{{ category.name }}</a></li>
+        {% endfor %}
+    </ul>
+</section>
+
+<!-- Последняя статья (позиционирование) -->
+{% if latest_article %}
+<section class="section" aria-labelledby="latest-title">
+    <h2 id="latest-title">Последняя статья</h2>
+    <article class="latest-article">
+        <img src="{{ latest_article.image_url }}" alt="" class="latest-article__img" width="600" height="400">
+        <span class="latest-article__label">Новое</span>
+        <div class="latest-article__body">
+            <time datetime="{{ latest_article.published_at|date:'Y-m-d\TH:i' }}">{{ latest_article.published_at|date:"d.m.Y" }}</time>
+            <h3>{{ latest_article.title }}</h3>
+            <p>{{ latest_article.summary }}</p>
+            <a href="{% url 'news_detail' latest_article.pk %}" class="btn">Читать далее</a>
         </div>
+    </article>
+</section>
+{% endif %}
+
+<!-- Анимация при прокрутке -->
+<section class="section scroll-gallery" aria-labelledby="gallery-title">
+    <h2 id="gallery-title">Наши питомцы и их любимые товары</h2>
+    <div class="scroll-gallery__row">
+        <img src="{% static 'img/news/puppy-food.svg' %}" alt="Щенок и миска с кормом" class="reveal reveal--left" width="600" height="400" loading="lazy">
+        <img src="{% static 'img/news/cat-water.svg' %}" alt="Кошка и вода" class="reveal reveal--up" width="600" height="400" loading="lazy">
+        <img src="{% static 'img/news/new-toys.svg' %}" alt="Игрушки" class="reveal reveal--right" width="600" height="400" loading="lazy">
     </div>
-    {% empty %}
-        <p class="text-muted">Категории пока не добавлены.</p>
-    {% endfor %}
-</div>
+    <div class="scroll-gallery__row">
+        <img src="{% static 'img/news/scratcher.svg' %}" alt="Котёнок и когтеточка" class="reveal reveal--zoom" width="600" height="400" loading="lazy">
+        <img src="{% static 'img/news/winter-paws.svg' %}" alt="Собака зимой" class="reveal reveal--rotate" width="600" height="400" loading="lazy">
+    </div>
+</section>
+
+<!-- Сторонние API -->
+<section class="section api-row" aria-labelledby="api-title">
+    <h2 id="api-title" class="visually-hidden">Сервисы для владельцев питомцев</h2>
+    <article class="panel">
+        <h2>🐶 Питомец дня</h2>
+        {% if dog_image %}
+        <img src="{{ dog_image }}" alt="Случайная фотография собаки" class="panel__photo" width="400" height="300">
+        <p class="muted">Фото из открытого Dogs API</p>
+        {% else %}
+        <p class="muted">Сервис фотографий временно недоступен.</p>
+        {% endif %}
+    </article>
+    <article class="panel">
+        <h2>🌤️ Погода для прогулки</h2>
+        {% if weather %}
+        <p class="weather__temp">{{ weather.temp }}°C</p>
+        <p>{{ weather.city }}: {{ weather.description }}, влажность {{ weather.humidity }}%</p>
+        {% else %}
+        <p class="muted">Данные о погоде временно недоступны.</p>
+        {% endif %}
+    </article>
+</section>
+
+<!-- Партнёры (круглые блоки) -->
+<section class="section" aria-labelledby="partners-title">
+    <h2 id="partners-title">Наши партнёры</h2>
+    <ul class="partners">
+        {% for partner in partners %}
+        <li>
+            <a href="{{ partner.url }}" class="partner" target="_blank" rel="noopener" title="{{ partner.name }}">
+                <img src="{{ partner.logo_url }}" alt="" width="80" height="80">
+                <span>{{ partner.name }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
 
 {% endblock %}

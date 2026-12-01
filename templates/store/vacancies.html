@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Вакансии — Зоомагазин «Волчонок»{% endblock %}
+
+{% block content %}
+<h1>Вакансии</h1>
+<img src="{% static 'img/logo.svg' %}" alt="" class="float-pic" width="140" height="140">
+<p class="lead-text">Мы ищем людей, которые любят животных и хотят работать в дружной команде. Резюме присылайте на <a href="mailto:hr@volchonok.by">hr@volchonok.by</a> или звоните по телефону <a href="tel:+375291001001">+375 (29) 100-10-01</a>.</p>
+<div class="clearfix"></div>
+
+<div class="vacancies">
+    {% for v in vacancies %}
+    <article class="vacancy{% if not v.is_open %} vacancy--closed{% endif %}">
+        <h2 class="vacancy__title">{{ v.title }}</h2>
+        <p class="vacancy__salary">{% if v.salary %}от {{ v.salary }} руб.{% else %}по договорённости{% endif %}</p>
+        <p class="vacancy__desc">{{ v.description }}</p>
+        {% if v.requirements %}<p><b>Требования:</b> {{ v.requirements }}</p>{% endif %}
+        <p class="vacancy__meta">График: {{ v.schedule|default:"—" }} · <time datetime="{{ v.created_at|date:'Y-m-d' }}">{{ v.created_at|date:"d.m.Y" }}</time>
+            {% if not v.is_open %}<span class="tag tag--muted">вакансия закрыта</span>{% endif %}</p>
+    </article>
+    {% empty %}
+    <p class="muted">Открытых вакансий нет.</p>
+    {% endfor %}
+</div>
+<p class="vacancies__after">Не нашли подходящую вакансию? Напишите нам — мы рассмотрим ваше резюме.</p>
+{% endblock %}

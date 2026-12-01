@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs><radialGradient id="g" cx="0.3" cy="0.3" r="0.9">
+    <stop offset="0" stop-color="#ffe0d6"/><stop offset="1" stop-color="#f28b6b"/></radialGradient></defs>
+  <rect width="600" height="400" fill="url(#g)"/>
+  <g fill="#ffffff" opacity="0.35" transform="translate(80,80) scale(1.6) rotate(-20)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g><g fill="#ffffff" opacity="0.35" transform="translate(520,330) scale(1.8) rotate(25)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g><g fill="#ffffff" opacity="0.35" transform="translate(500,70) scale(1.1) rotate(10)"><ellipse cx="0" cy="8" rx="11" ry="9"/><ellipse cx="-12" cy="-6" rx="4.5" ry="6"/><ellipse cx="-4" cy="-13" rx="4.5" ry="6"/><ellipse cx="5" cy="-13" rx="4.5" ry="6"/><ellipse cx="13" cy="-6" rx="4.5" ry="6"/></g>
+  <circle cx="300" cy="210" r="130" fill="#ffffff" opacity="0.45"/>
+  <text x="270" y="260" font-size="140" text-anchor="middle">🎾</text>
+  <text x="400" y="320" font-size="90" text-anchor="middle">🧸</text>
+</svg>

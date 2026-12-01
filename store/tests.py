@@ -289,3 +289,105 @@ class ProductCRUDTest(TestCase):
         response = self.client.post(reverse('product_delete', args=[product.pk]))
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Product.objects.filter(article='DEL-001').exists())
+
+# ===================== Контрольная работа =====================
+import datetime as _dt
+from unittest import mock
+from decimal import Decimal as _D
+from .models import Article, FAQ, Contact, Vacancy, Review, PromoCode, Partner
+
+
+@mock.patch('store.views.get_weather', return_value=None)
+@mock.patch('store.views.get_dog_image', return_value='')
+class KrPagesTest(TestCase):
+    """Новые страницы открываются и показывают данные из БД"""
+
+    def test_pages_status(self, *_):
+        for name in ['home', 'about', 'news_list', 'faq', 'contacts', 'privacy', 'vacancies',
+                     'reviews', 'promocodes', 'html_demo', 'js_lab', 'cart']:
+            with self.subTest(page=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+    def test_seeded_content(self, *_):
+        self.assertEqual(Article.objects.count(), 7)
+        self.assertTrue(FAQ.objects.exists())
+        self.assertTrue(Contact.objects.exists())
+        self.assertTrue(Vacancy.objects.exists())
+        self.assertTrue(Partner.objects.exists())
+
+    def test_home_shows_latest_article_and_partners(self, *_):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, Article.objects.first().title)
+        self.assertContains(response, Partner.objects.first().url)
+
+    def test_news_detail(self, *_):
+        article = Article.objects.first()
+        response = self.client.get(reverse('news_detail', args=[article.pk]))
+        self.assertContains(response, article.title)
+
+    def test_promocodes_active_and_archive(self, *_):
+        today = _dt.date.today()
+        PromoCode.objects.all().delete()
+        PromoCode.objects.create(code='NOW', description='a', discount=10,
+                                 valid_from=today - _dt.timedelta(days=1), valid_until=today + _dt.timedelta(days=1))
+        PromoCode.objects.create(code='OLD', description='b', discount=10,
+                                 valid_from=today - _dt.timedelta(days=10), valid_until=today - _dt.timedelta(days=5))
+        response = self.client.get(reverse('promocodes'))
+        self.assertEqual([p.code for p in response.context['active']], ['NOW'])
+        self.assertEqual([p.code for p in response.context['archive']], ['OLD'])
+
+
+class ReviewTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('reviewer', password='pass12345')
+
+    def test_add_review_requires_login(self):
+        response = self.client.get(reverse('review_add'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/login/', response.url)
+
+    def test_add_review(self):
+        self.client.login(username='reviewer', password='pass12345')
+        response = self.client.post(reverse('review_add'), {'rating': 4, 'text': 'Отличный магазин, всё понравилось'})
+        self.assertRedirects(response, reverse('reviews'))
+        self.assertTrue(Review.objects.filter(user=self.user, rating=4).exists())
+
+    def test_short_review_rejected(self):
+        self.client.login(username='reviewer', password='pass12345')
+        self.client.post(reverse('review_add'), {'rating': 5, 'text': 'коротко'})
+        self.assertFalse(Review.objects.filter(user=self.user).exists())
+
+
+class CartTest(TestCase):
+    def setUp(self):
+        self.product = Product.objects.create(article='KR-1', name='Корм КР', price=_D('10.00'), stock=3)
+        PromoCode.objects.create(code='TEST20', description='t', discount=20,
+                                 valid_from=_dt.date.today(), valid_until=_dt.date.today())
+
+    def test_add_update_remove(self):
+        self.client.post(reverse('cart_add', args=[self.product.pk]))
+        self.client.post(reverse('cart_update', args=[self.product.pk]), {'action': 'inc'})
+        self.assertEqual(self.client.session['cart'], {str(self.product.pk): 2})
+        self.client.post(reverse('cart_update', args=[self.product.pk]), {'action': 'dec'})
+        self.assertEqual(self.client.session['cart'], {str(self.product.pk): 1})
+        self.client.post(reverse('cart_remove', args=[self.product.pk]))
+        self.assertEqual(self.client.session['cart'], {})
+
+    def test_stock_limit(self):
+        for _ in range(5):
+            self.client.post(reverse('cart_add', args=[self.product.pk]))
+        self.assertEqual(self.client.session['cart'][str(self.product.pk)], 3)
+
+    def test_checkout_with_promo(self):
+        self.client.post(reverse('cart_add', args=[self.product.pk]))
+        self.client.post(reverse('cart_add', args=[self.product.pk]))
+        response = self.client.get(reverse('checkout'), {'promo': 'test20'})
+        self.assertEqual(response.context['to_pay'], _D('16.00'))
+        response = self.client.post(reverse('checkout'), {'confirm': '1', 'promo': 'TEST20',
+                                                          'name': 'Иван', 'address': 'Минск, ул. Тестовая 1'})
+        self.assertRedirects(response, reverse('home'))
+        sale = Sale.objects.latest('pk')
+        self.assertEqual(sale.total(), _D('16.00'))
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 1)
+        self.assertEqual(self.client.session['cart'], {})

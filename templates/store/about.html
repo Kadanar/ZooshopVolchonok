@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}О компании — Зоомагазин «Волчонок»{% endblock %}
+
+{% block content %}
+<article class="about">
+    <header class="about__header">
+        <img src="{% static 'img/logo.svg' %}" alt="Логотип «Волчонок»" width="160" height="160" class="about__logo">
+        <div>
+            <h1>О компании</h1>
+            <p class="lead-text">«Волчонок» — сеть зоомагазинов в Беларуси. Мы помогаем владельцам собак и кошек заботиться о питомцах: подбираем корма, витамины, игрушки и аксессуары, а по субботам консультирует ветеринарный врач.</p>
+        </div>
+    </header>
+
+    <section class="about__text">
+        <h2>Кто мы</h2>
+        <p>Магазин появился в 2019 году как небольшой отдел кормов на ул. Сурганова. Название придумала дочь основателя: «волчонок» — это маленький, любопытный и преданный друг, каким и должен быть каждый питомец.</p>
+        <p>Сегодня у нас более 5000 товаров, интернет-магазин и пункты выдачи в четырёх городах. Мы работаем напрямую с производителями и поставщиками, поэтому можем гарантировать свежесть кормов и честные цены.</p>
+    </section>
+
+    <section class="about__media">
+        <h2>Видео о нас</h2>
+        <video controls width="640" height="213" poster="{% static 'media/promo-poster.png' %}" preload="metadata">
+            <source src="{% static 'media/promo.mp4' %}" type="video/mp4">
+            <track kind="subtitles" src="{% static 'media/promo.vtt' %}" srclang="ru" label="Русский" default>
+            Ваш браузер не поддерживает видео. <a href="{% static 'media/promo.mp4' %}">Скачать ролик</a>.
+        </video>
+        <h3>Фирменный джингл</h3>
+        <audio controls preload="none">
+            <source src="{% static 'media/jingle.ogg' %}" type="audio/ogg">
+            <source src="{% static 'media/jingle.mp3' %}" type="audio/mpeg">
+            Ваш браузер не поддерживает аудио.
+        </audio>
+    </section>
+
+    <section class="history">
+        <h2>История по годам</h2>
+        <ol class="history__list">
+            {% for year, event in history %}
+            <li><time datetime="{{ year }}" class="history__year">{{ year }}</time> <span>{{ event }}</span></li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <section class="requisites">
+        <h2>Реквизиты</h2>
+        <dl class="requisites__list">
+            <dt>Полное наименование</dt><dd>Общество с ограниченной ответственностью «Волчонок»</dd>
+            <dt>УНП</dt><dd>193456789</dd>
+            <dt>Юридический адрес</dt><dd>220012, г. Минск, ул. Сурганова, 57, пом. 3</dd>
+            <dt>Расчётный счёт</dt><dd>BY00 UNBS 0000 0000 0000 0000 0000 (учебные данные)</dd>
+            <dt>Банк</dt><dd>ЗАО «Учебный банк», БИК UNBSBY2X</dd>
+            <dt>Директор</dt><dd>Волков Алексей Сергеевич</dd>
+        </dl>
+    </section>
+
+    <section aria-labelledby="cert-title">
+        <h2 id="cert-title">Сертификат</h2>
+        <div class="certificate">
+            <img src="{% static 'img/cert/seal.svg' %}" alt="Печать" class="certificate__seal" width="120" height="120">
+            <p class="certificate__kind">Сертификат</p>
+            <p class="certificate__number">№ BY/112 02.01. 077 00345</p>
+            <p class="certificate__text">Настоящим удостоверяется, что ООО «Волчонок» признано</p>
+            <p class="certificate__title">Лучшим зоомагазином года</p>
+            <p class="certificate__text">по итогам национального конкурса «Выбор покупателей — 2024» в номинации «Розничная торговля товарами для животных»</p>
+            <p class="certificate__meta">Срок действия: <time datetime="2024-12-01">01.12.2024</time> — <time datetime="2027-12-01">01.12.2027</time></p>
+            <p class="certificate__sign">Председатель жюри <span class="certificate__signature">И. Н. Петров</span></p>
+        </div>
+    </section>
+</article>
+{% endblock %}

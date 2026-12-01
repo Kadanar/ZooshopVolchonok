@@ -1,34 +1,20 @@
 {% extends 'base.html' %}
 
-{% block title %}Категории — Зоомагазин{% endblock %}
+{% block title %}Категории — Зоомагазин «Волчонок»{% endblock %}
 
 {% block content %}
-
-<h2 class="mb-4">Категории товаров</h2>
-
-<div class="row">
+<h1>Категории товаров</h1>
+<ul class="catalog-grid">
     {% for category in categories %}
-    <div class="col-md-4 mb-4">
-        <div class="card h-100">
-            {% if category.get_image %}
-                <img src="{{ category.get_image }}" class="card-img-top" alt="{{ category.name }}">
-            {% else %}
-                <div class="card-img-top bg-success d-flex align-items-center justify-content-center" style="height:200px">
-                    <i class="bi bi-tag text-white" style="font-size:3rem"></i>
-                </div>
-            {% endif %}
-            <div class="card-body">
-                <h5 class="card-title">{{ category.name }}</h5>
-                <p class="card-text text-muted">{{ category.description }}</p>
-                <a href="/products/?category={{ category.pk }}" class="btn btn-success btn-sm">
-                    <i class="bi bi-grid"></i> Смотреть товары
-                </a>
-            </div>
-        </div>
-    </div>
+    <li class="product-card tilt">
+        <a href="{% url 'product_list' %}?category={{ category.pk }}" class="product-card__link">
+            <img src="{{ category.image_or_static }}" alt="{{ category.name }}" class="product-card__img" width="400" height="300">
+            <h2 class="product-card__title">{{ category.name }}</h2>
+        </a>
+        <p class="product-card__desc">{{ category.description }}</p>
+    </li>
     {% empty %}
-        <p class="text-muted">Категории пока не добавлены.</p>
+    <li class="muted">Категории пока не добавлены.</li>
     {% endfor %}
-</div>
-
+</ul>
 {% endblock %}

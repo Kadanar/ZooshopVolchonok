@@ -1,57 +1,35 @@
 {% extends 'base.html' %}
 
-{% block title %}Регистрация — Зоомагазин{% endblock %}
+{% block title %}Регистрация — Зоомагазин «Волчонок»{% endblock %}
 
 {% block content %}
-
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow">
-            <div class="card-body p-4">
-                <h3 class="card-title text-center mb-4">
-                    <i class="bi bi-person-plus"></i> Регистрация
-                </h3>
-
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Имя</label>
-                            <input type="text" name="first_name" class="form-control" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Фамилия</label>
-                            <input type="text" name="last_name" class="form-control" required>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Имя пользователя</label>
-                        <input type="text" name="username" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Пароль</label>
-                        <input type="password" name="password1" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Подтверждение пароля</label>
-                        <input type="password" name="password2" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-success w-100">
-                        Зарегистрироваться
-                    </button>
-                </form>
-
-                <hr>
-                <p class="text-center mb-0">
-                    Уже есть аккаунт? <a href="/login/">Войти</a>
-                </p>
-            </div>
+<form method="post" class="form form--narrow" id="register-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+    <fieldset>
+        <legend>Регистрация</legend>
+        <div class="field-row">
+            <div class="field"><label for="r-first" class="field__label">Имя</label>
+                <input type="text" name="first_name" id="r-first" required autocomplete="given-name"></div>
+            <div class="field"><label for="r-last" class="field__label">Фамилия</label>
+                <input type="text" name="last_name" id="r-last" required autocomplete="family-name"></div>
         </div>
-    </div>
-</div>
-
+        <div class="field"><label for="r-user" class="field__label">Имя пользователя</label>
+            <input type="text" name="username" id="r-user" required pattern="[A-Za-z0-9_.]{3,30}" title="3–30 символов: латиница, цифры, _ и ." autocomplete="username"></div>
+        <div class="field"><label for="r-email" class="field__label">Email</label>
+            <input type="email" name="email" id="r-email" autocomplete="email"></div>
+        <div class="field"><label for="r-birth" class="field__label">Дата рождения</label>
+            <input type="date" name="birth_date" id="r-birth" required min="1900-01-01">
+            <output id="age-result" class="field__hint" for="r-birth"></output></div>
+        <div class="field"><label for="r-pass1" class="field__label">Пароль</label>
+            <input type="password" name="password1" id="r-pass1" required minlength="8" autocomplete="new-password"></div>
+        <div class="field"><label for="r-pass2" class="field__label">Подтверждение пароля</label>
+            <input type="password" name="password2" id="r-pass2" required minlength="8" autocomplete="new-password"></div>
+        <div class="field" id="parent-consent" hidden>
+            <label><input type="checkbox" id="r-parent"> <span>Мои родители разрешили мне пользоваться сайтом</span></label>
+        </div>
+        <button type="submit" class="btn btn--wide">Зарегистрироваться</button>
+    </fieldset>
+    <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+</form>
 {% endblock %}

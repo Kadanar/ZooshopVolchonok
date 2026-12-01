@@ -5,12 +5,25 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.db.models import Q, Count
 import requests
+from django.utils.http import url_has_allowed_host_and_scheme
 import logging
 
-from .models import Category, Product, Supplier, Sale, SaleItem, Client, Employee
-from .forms import ProductForm, SupplierForm, ClientForm, SaleForm
+from decimal import Decimal
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from .models import (Category, Product, Supplier, Sale, SaleItem, Client, Employee,
+                     Article, FAQ, Contact, Vacancy, Review, PromoCode, Partner)
+from .forms import ProductForm, SupplierForm, ClientForm, SaleForm, ReviewForm
 
 logger = logging.getLogger(__name__)
+
+
+def _redirect_next(request, default='home'):
+    nxt = request.POST.get('next') or request.GET.get('next')
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        return redirect(nxt)
+    return redirect(default)
 
 
 def get_dog_image():
@@ -41,10 +54,24 @@ def get_weather(city='Minsk'):
     return None
 
 
+BANNERS = [
+    {'image': 'img/banners/banner-food.svg', 'url': '/promocodes/',
+     'title': 'Скидка 20% на корма по промокоду'},
+    {'image': 'img/banners/banner-toys.svg', 'url': '/products/',
+     'title': 'Новые игрушки каждую неделю'},
+    {'image': 'img/banners/banner-vet.svg', 'url': '/contacts/',
+     'title': 'Бесплатная консультация ветеринара'},
+]
+
+
 def home(request):
     categories = Category.objects.all()
     context = {
         'categories': categories,
+        'banners': BANNERS,
+        'products': Product.objects.select_related('category')[:8],
+        'latest_article': Article.objects.first(),
+        'partners': Partner.objects.all(),
         'total_products': Product.objects.count(),
         'total_categories': Category.objects.count(),
         'total_suppliers': Supplier.objects.count(),
@@ -153,7 +180,7 @@ def register(request):
         )
         login(request, user)
         messages.success(request, 'Регистрация прошла успешно!')
-        return redirect('home')
+        return _redirect_next(request)
 
     return render(request, 'store/register.html')
 
@@ -166,7 +193,7 @@ def login_view(request):
         if user:
             login(request, user)
             messages.success(request, f'Добро пожаловать, {user.username}!')
-            return redirect('home')
+            return _redirect_next(request)
         else:
             messages.error(request, 'Неверный логин или пароль.')
     return render(request, 'store/login.html')
@@ -281,3 +308,205 @@ def supplier_delete(request, pk):
         messages.success(request, 'Поставщик успешно удалён!')
         return redirect('supplier_list')
     return render(request, 'store/supplier_confirm_delete.html', {'supplier': supplier})
+
+
+# ===================== Контрольная работа: новые страницы =====================
+
+def about(request):
+    history = [
+        (2019, 'Открытие первого магазина «Волчонок» на ул. Сурганова в Минске.'),
+        (2020, 'Запуск доставки кормов по Минску в течение одного дня.'),
+        (2021, 'Подписан договор с первыми белорусскими производителями кормов.'),
+        (2022, 'Открыт ветеринарный кабинет при магазине.'),
+        (2023, 'Запущен интернет-магазин и программа лояльности.'),
+        (2024, 'Получен сертификат «Лучший зоомагазин года».'),
+        (2025, 'Открыты пункты выдачи в Гродно, Бресте и Витебске.'),
+        (2026, 'Ассортимент превысил 5000 товаров.'),
+    ]
+    return render(request, 'store/about.html', {'history': history})
+
+
+def news_list(request):
+    return render(request, 'store/news_list.html', {'articles': Article.objects.all()})
+
+
+def news_detail(request, pk):
+    article = get_object_or_404(Article, pk=pk)
+    others = Article.objects.exclude(pk=pk)[:3]
+    return render(request, 'store/news_detail.html', {'article': article, 'others': others})
+
+
+def faq(request):
+    return render(request, 'store/faq.html', {'items': FAQ.objects.all()})
+
+
+def contacts(request):
+    return render(request, 'store/contacts.html', {'contacts': Contact.objects.all()})
+
+
+def privacy(request):
+    return render(request, 'store/privacy.html')
+
+
+def vacancies(request):
+    return render(request, 'store/vacancies.html', {'vacancies': Vacancy.objects.all()})
+
+
+def reviews(request):
+    items = Review.objects.select_related('user')
+    ratings = [r.rating for r in items]
+    context = {
+        'reviews': items,
+        'avg_rating': round(sum(ratings) / len(ratings), 1) if ratings else None,
+        'form': ReviewForm() if request.user.is_authenticated else None,
+    }
+    return render(request, 'store/reviews.html', context)
+
+
+@login_required
+def review_add(request):
+    if request.method == 'POST':
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.user = request.user
+            review.save()
+            messages.success(request, 'Спасибо! Ваш отзыв опубликован.')
+            return redirect('reviews')
+    else:
+        form = ReviewForm()
+    return render(request, 'store/review_form.html', {'form': form})
+
+
+def promocodes(request):
+    today = timezone.localdate()
+    codes = PromoCode.objects.all()
+    context = {
+        'active': [c for c in codes if c.valid_from <= today <= c.valid_until],
+        'upcoming': [c for c in codes if c.valid_from > today],
+        'archive': [c for c in codes if c.valid_until < today],
+    }
+    return render(request, 'store/promocodes.html', context)
+
+
+def html_demo(request):
+    return render(request, 'store/html_demo.html')
+
+
+def js_lab(request):
+    return render(request, 'store/js_lab.html')
+
+
+# ===================== Корзина и оплата (доп. задание) =====================
+
+def _get_cart(request):
+    cart = request.session.get('cart', {})
+    return cart if isinstance(cart, dict) else {}
+
+
+def _cart_items(cart):
+    products = Product.objects.in_bulk([int(pk) for pk in cart.keys()])
+    items, total = [], Decimal('0')
+    for pk, qty in cart.items():
+        product = products.get(int(pk))
+        if product:
+            subtotal = product.price * qty
+            total += subtotal
+            items.append({'product': product, 'qty': qty, 'subtotal': subtotal})
+    return items, total
+
+
+def _active_promos():
+    today = timezone.localdate()
+    return {p.code.upper(): p.discount for p in PromoCode.objects.all()
+            if p.valid_from <= today <= p.valid_until}
+
+
+def cart_view(request):
+    items, total = _cart_items(_get_cart(request))
+    return render(request, 'store/cart.html', {
+        'items': items, 'total': total, 'promos': _active_promos(),
+    })
+
+
+@require_POST
+def cart_add(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    cart = _get_cart(request)
+    qty = cart.get(str(pk), 0) + 1
+    if qty > product.stock:
+        messages.error(request, f'На складе только {product.stock} шт. товара «{product.name}».')
+    else:
+        cart[str(pk)] = qty
+        request.session['cart'] = cart
+        messages.success(request, f'«{product.name}» добавлен в корзину.')
+    return redirect(request.POST.get('next') or 'cart')
+
+
+@require_POST
+def cart_update(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    cart = _get_cart(request)
+    qty = cart.get(str(pk), 0)
+    action = request.POST.get('action')
+    if action == 'inc':
+        if qty + 1 > product.stock:
+            messages.error(request, f'На складе только {product.stock} шт.')
+        else:
+            qty += 1
+    elif action == 'dec':
+        qty -= 1
+    if qty > 0:
+        cart[str(pk)] = qty
+    else:
+        cart.pop(str(pk), None)
+    request.session['cart'] = cart
+    return redirect('cart')
+
+
+@require_POST
+def cart_remove(request, pk):
+    cart = _get_cart(request)
+    cart.pop(str(pk), None)
+    request.session['cart'] = cart
+    messages.success(request, 'Товар удалён из корзины.')
+    return redirect('cart')
+
+
+def checkout(request):
+    cart = _get_cart(request)
+    items, total = _cart_items(cart)
+    if not items:
+        messages.error(request, 'Корзина пуста.')
+        return redirect('cart')
+
+    promos = _active_promos()
+    code = (request.POST.get('promo') or request.GET.get('promo') or '').strip().upper()
+    discount = promos.get(code, 0)
+    if code and not discount:
+        messages.error(request, f'Промокод «{code}» недействителен.')
+        code = ''
+    to_pay = (total * (100 - discount) / 100).quantize(Decimal('0.01'))
+
+    if request.method == 'POST' and request.POST.get('confirm') == '1':
+        name = request.POST.get('name', '').strip()
+        address = request.POST.get('address', '').strip()
+        if len(name) < 2 or len(address) < 5:
+            messages.error(request, 'Укажите имя получателя и адрес доставки.')
+        else:
+            client = getattr(request.user, 'client', None) if request.user.is_authenticated else None
+            sale = Sale.objects.create(client=client)
+            for item in items:
+                price = (item['product'].price * (100 - discount) / 100).quantize(Decimal('0.01'))
+                SaleItem.objects.create(sale=sale, product=item['product'],
+                                        quantity=item['qty'], price=price)
+                item['product'].stock -= item['qty']
+                item['product'].save(update_fields=['stock'])
+            request.session['cart'] = {}
+            messages.success(request, f'Заказ №{sale.pk} оплачен. Сумма: {to_pay} руб. Спасибо!')
+            return redirect('home')
+
+    return render(request, 'store/checkout.html', {
+        'items': items, 'total': total, 'code': code,
+        'discount': discount, 'to_pay': to_pay,
+    })

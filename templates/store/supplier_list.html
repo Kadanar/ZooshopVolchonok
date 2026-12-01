@@ -1,60 +1,29 @@
 {% extends 'base.html' %}
 
-{% block title %}Поставщики — Зоомагазин{% endblock %}
+{% block title %}Поставщики — Волчонок{% endblock %}
 
 {% block content %}
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Поставщики</h2>
-    <a href="/suppliers/create/" class="btn btn-success">
-        <i class="bi bi-plus-lg"></i> Добавить поставщика
-    </a>
-</div>
-
-<div class="card shadow">
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-success">
-                    <tr>
-                        <th>Название</th>
-                        <th>Адрес</th>
-                        <th>Телефон</th>
-                        <th>Email</th>
-                        <th>Дата добавления</th>
-                        <th>Действия</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for supplier in suppliers %}
-                    <tr>
-                        <td><strong>{{ supplier.name }}</strong></td>
-                        <td>{{ supplier.address }}</td>
-                        <td>{{ supplier.phone }}</td>
-                        <td>{{ supplier.email }}</td>
-                        <td>{{ supplier.created_at|date:"d/m/Y" }}</td>
-                        <td>
-                            <a href="/suppliers/{{ supplier.pk }}/update/"
-                               class="btn btn-sm btn-outline-success">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <a href="/suppliers/{{ supplier.pk }}/delete/"
-                               class="btn btn-sm btn-outline-danger">
-                                <i class="bi bi-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="6" class="text-muted text-center">
-                                Поставщики не найдены.
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
+<header class="section__header">
+    <h1>Поставщики</h1>
+    <a href="{% url 'supplier_create' %}" class="btn">＋ Добавить поставщика</a>
+</header>
+<table class="data-table">
+    <caption>Список поставщиков</caption>
+    <thead><tr><th scope="col">Название</th><th scope="col">Адрес</th><th scope="col">Телефон</th><th scope="col">Email</th><th scope="col">Добавлен</th><th scope="col">Действия</th></tr></thead>
+    <tbody>
+        {% for supplier in suppliers %}
+        <tr>
+            <td><b>{{ supplier.name }}</b></td>
+            <td>{{ supplier.address }}</td>
+            <td><a href="tel:{{ supplier.phone|cut:" "|cut:"("|cut:")"|cut:"-" }}">{{ supplier.phone }}</a></td>
+            <td>{% if supplier.email %}<a href="mailto:{{ supplier.email }}">{{ supplier.email }}</a>{% endif %}</td>
+            <td>{{ supplier.created_at|date:"d.m.Y" }}</td>
+            <td><a href="{% url 'supplier_update' supplier.pk %}" class="btn btn--small btn--ghost">Изменить</a>
+                <a href="{% url 'supplier_delete' supplier.pk %}" class="btn btn--small btn--danger">Удалить</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Поставщики не найдены.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}

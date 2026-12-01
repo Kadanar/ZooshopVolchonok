@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Демонстрация HTML — Зоомагазин «Волчонок»{% endblock %}
+
+{% block content %}
+<article class="demo">
+    <h1 id="top">Демонстрация HTML-элементов</h1>
+    <p class="lead-text">Страница собирает элементы из задания 1, которые сложно разместить на остальных страницах сайта.</p>
+
+    <!-- Вертикальная навигация по якорям -->
+    <nav class="demo__toc" aria-label="Разделы страницы">
+        <ul class="vertical-nav">
+            <li><a href="#text">Семантическое выделение текста</a></li>
+            <li><a href="#listing">Листинг кода</a></li>
+            <li><a href="#quotes">Цитаты</a></li>
+            <li><a href="#poem">Четверостишие</a></li>
+            <li><a href="#links">Ссылки</a></li>
+            <li><a href="#lists">Списки</a></li>
+            <li><a href="#figures">Фигуры и изображения</a></li>
+            <li><a href="#table">Таблица</a></li>
+            <li><a href="#form">Форма</a></li>
+            <li><a href="#media">Видео, аудио, iframe</a></li>
+            <li><a href="#global">Глобальные атрибуты</a></li>
+        </ul>
+    </nav>
+
+    <section id="text" class="demo__section">
+        <h2>Семантическое выделение текста</h2>
+        <p class="text-sample">Корм <strong>нельзя</strong> менять резко — переход длится <em>7–10 дней</em>. В составе ищите <mark>мясо на первом месте</mark>. Старая цена <del datetime="2026-11-01">45,90 руб.</del> новая цена <ins datetime="2026-12-01">39,90 руб.</ins>
+        Формула воды — H<sub>2</sub>O, площадь вольера — 12 м<sup>2</sup>. Чтобы сохранить страницу, нажмите <kbd>Ctrl</kbd> + <kbd>S</kbd>.
+        Программа вывела: <samp>Заказ оформлен</samp>, переменная <var>discount</var> равна 20. <small>Акция не суммируется с другими скидками.</small>
+        <s>Доставка только по Минску</s> — теперь доставляем по всей Беларуси. Книга <cite>«Собака и её здоровье»</cite> есть в нашем магазине.
+        Организация <abbr title="Всемирная организация здравоохранения животных">ВОЗЖ</abbr> рекомендует ежегодную вакцинацию.
+        <b>Важно:</b> <i lang="la">Canis lupus familiaris</i> — латинское название домашней собаки. Текст в обратном направлении: <bdo dir="rtl">Волчонок</bdo>.
+        Дата открытия: <time datetime="2019-03-15T10:00">15 марта 2019 года, 10:00</time>. Наш адрес: <data value="220012">220012</data>, Минск.</p>
+
+        <h3>Определения</h3>
+        <p><dfn id="def-holistic">Холистик</dfn> — класс кормов из ингредиентов, пригодных в пищу человеку.</p>
+        <dl class="definitions">
+            <dt><dfn>Груминг</dfn></dt>
+            <dd>Комплексный уход за шерстью, когтями и ушами животного.</dd>
+            <dt><dfn><abbr title="Сухое вещество">СВ</abbr></dfn></dt>
+            <dd>Доля корма без учёта влаги; по ней сравнивают составы кормов.</dd>
+            <dt><dfn>Паучи</dfn></dt>
+            <dd>Влажный корм в мягкой упаковке на одно кормление.</dd>
+        </dl>
+    </section>
+
+    <section id="listing" class="demo__section">
+        <h2>Пример листинга</h2>
+        <p>Функция расчёта стоимости заказа с промокодом на JavaScript:</p>
+        <pre class="listing"><code>function applyPromo(total, code, promos) {
+    const discount = promos[code.toUpperCase()] || 0;
+    return +(total * (100 - discount) / 100).toFixed(2);
+}
+
+console.log(applyPromo(120, 'volk20', { VOLK20: 20 })); // 96</code></pre>
+        <p>Модель Django для статьи: <code>class Article(models.Model)</code>.</p>
+    </section>
+
+    <section id="quotes" class="demo__section">
+        <h2>Цитаты</h2>
+        <blockquote cite="https://ru.wikipedia.org/wiki/Антуан_де_Сент-Экзюпери" lang="ru">
+            <p>Мы в ответе за тех, кого приручили.</p>
+            <footer>— Антуан де Сент-Экзюпери, <cite>«Маленький принц»</cite></footer>
+        </blockquote>
+        <p>Махатма Ганди говорил: <q lang="ru">О величии нации можно судить по тому, как она относится к животным</q>.</p>
+        <p>Английская поговорка: <q lang="en">A dog is a man's best friend</q>.</p>
+        <p>Немецкая поговорка: <q lang="de">Hunde, die bellen, beißen nicht</q>.</p>
+        <p>Французское выражение: <q lang="fr">Qui m'aime aime mon chien</q>.</p>
+    </section>
+
+    <section id="poem" class="demo__section">
+        <h2>Четверостишие</h2>
+        <p>С фиксированным переводом строки (<code>&lt;br&gt;</code>):</p>
+        <p class="poem">Маленький волчонок по снегу бежал,<br>
+            Лапки озябли — он корм не искал.<br>
+            В «Волчонок» зашёл он погреться чуть-чуть,<br>
+            И с полной миской продолжил свой путь.</p>
+        <p>С потенциальным переводом строки (<code>&lt;wbr&gt;</code>) — перенос происходит только если не хватает ширины:</p>
+        <p class="poem poem--narrow">Сверхпрочныйнейлоновый<wbr>поводокдлясобак<wbr>крупныхпород<wbr>длинойпятьметров<wbr>сосветоотражающейполосой.</p>
+        <pre class="poem">Кот на окне сидит с утра,
+   Ему на улицу пора,
+      Но там мороз, и снег, и лёд —
+         Он лучше корма подождёт.</pre>
+    </section>
+
+    <section id="links" class="demo__section">
+        <h2>Ссылки разного вида</h2>
+        <ul class="links-demo">
+            <li>Внутренняя: <a href="{% url 'product_list' %}">каталог товаров</a></li>
+            <li>Внешняя в новой вкладке: <a href="https://developer.mozilla.org/ru/" target="_blank" rel="noopener">MDN Web Docs</a></li>
+            <li>Для скачивания документа: <a href="{% static 'docs/price-list.pdf' %}" download="volchonok-price.pdf" type="application/pdf">прайс-лист (PDF, 48 КБ)</a></li>
+            <li>Электронная почта: <a href="mailto:info@volchonok.by?subject=Вопрос%20с%20сайта">info@volchonok.by</a></li>
+            <li>Телефон: <a href="tel:+375291001001">+375 (29) 100-10-01</a></li>
+            <li>Якорь на этой странице: <a href="#table">к таблице</a>, <a href="#top">наверх</a></li>
+            <li>Якорь на другой странице: <a href="{% url 'privacy' %}#p3">цели обработки данных</a></li>
+            <li>Ссылка-картинка: <a href="{% url 'home' %}" title="На главную"><img src="{% static 'img/favicon.svg' %}" alt="На главную" width="24" height="24"></a></li>
+        </ul>
+    </section>
+
+    <section id="lists" class="demo__section">
+        <h2>Списки</h2>
+        <div class="lists-demo">
+            <div>
+                <h3>Маркированный</h3>
+                <ul class="unicode-list">
+                    <li>Сухой корм</li>
+                    <li>Влажный корм</li>
+                    <li>Лакомства
+                        <ul>
+                            <li>Косточки</li>
+                            <li>Палочки</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h3>Нумерованный</h3>
+                <ol type="I" start="1">
+                    <li>Выберите товар</li>
+                    <li>Добавьте в корзину</li>
+                    <li>Введите промокод</li>
+                    <li>Оплатите заказ</li>
+                </ol>
+            </div>
+            <div>
+                <h3>Обратный</h3>
+                <ol reversed>
+                    <li>Три</li>
+                    <li>Два</li>
+                    <li>Один — старт акции!</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section id="figures" class="demo__section">
+        <h2>Фигуры и адаптивные изображения</h2>
+        <div class="figures">
+            <figure>
+                <picture>
+                    <source media="(min-width: 800px)" srcset="{% static 'img/store-960.svg' %}">
+                    <img src="{% static 'img/store-480.svg' %}" alt="Здание магазина «Волчонок»" width="480" height="270" class="responsive-img">
+                </picture>
+                <figcaption>Рис. 1. Магазин (элемент <code>picture</code>: картинка меняется в зависимости от ширины экрана)</figcaption>
+            </figure>
+            <figure>
+                <img srcset="{% static 'img/store-480.svg' %} 480w, {% static 'img/store-960.svg' %} 960w"
+                     sizes="(max-width: 600px) 480px, 960px"
+                     src="{% static 'img/store-960.svg' %}" alt="Магазин" width="480" height="270" class="responsive-img">
+                <figcaption>Рис. 2. Атрибуты <code>srcset</code> и <code>sizes</code></figcaption>
+            </figure>
+            <figure>
+                <pre class="listing"><code>&lt;figure&gt;…&lt;/figure&gt;</code></pre>
+                <figcaption>Рис. 3. Фигура с листингом</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section id="table" class="demo__section">
+        <h2>Таблица</h2>
+        <table class="data-table sales-table">
+            <caption>Продажи по кварталам 2026 года, шт.</caption>
+            <colgroup>
+                <col class="col-name">
+                <col span="2" class="col-h1">
+                <col span="2" class="col-h2">
+                <col class="col-total">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th id="cat" rowspan="2" scope="col">Категория</th>
+                    <th id="h1" colspan="2" scope="colgroup">I полугодие</th>
+                    <th id="h2" colspan="2" scope="colgroup">II полугодие</th>
+                    <th id="sum" rowspan="2" scope="col">Итого</th>
+                </tr>
+                <tr>
+                    <th id="q1" headers="h1" scope="col">I кв.</th>
+                    <th id="q2" headers="h1" scope="col">II кв.</th>
+                    <th id="q3" headers="h2" scope="col">III кв.</th>
+                    <th id="q4" headers="h2" scope="col">IV кв.</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th id="r-dog" headers="cat" scope="row">Корм для собак</th>
+                    <td headers="r-dog h1 q1">1200</td><td headers="r-dog h1 q2">1350</td>
+                    <td headers="r-dog h2 q3">1100</td><td headers="r-dog h2 q4">1500</td>
+                    <td headers="r-dog sum">5150</td>
+                </tr>
+                <tr>
+                    <th id="r-cat" headers="cat" scope="row">Корм для кошек</th>
+                    <td headers="r-cat h1 q1">980</td><td headers="r-cat h1 q2">1020</td>
+                    <td headers="r-cat h2 q3">990</td><td headers="r-cat h2 q4">1240</td>
+                    <td headers="r-cat sum">4230</td>
+                </tr>
+                <tr>
+                    <th id="r-toys" headers="cat" scope="row">Игрушки</th>
+                    <td headers="r-toys h1 q1">310</td><td headers="r-toys h1 q2"></td>
+                    <td headers="r-toys h2 q3" colspan="2">новая линейка: 870</td>
+                    <td headers="r-toys sum">1180</td>
+                </tr>
+                <tr>
+                    <th id="r-vit" headers="cat" scope="row">Витамины</th>
+                    <td headers="r-vit h1 q1 q2" colspan="2">нет данных</td>
+                    <td headers="r-vit h2 q3">140</td><td headers="r-vit h2 q4"></td>
+                    <td headers="r-vit sum">140</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th id="total" scope="row">Всего</th>
+                    <td headers="total q1">2490</td><td headers="total q2">2370</td>
+                    <td headers="total q3">3100</td><td headers="total q4">2740</td>
+                    <td headers="total sum">10700</td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+
+    <section id="form" class="demo__section">
+        <h2>Форма и элементы управления</h2>
+        <form class="form demo-form" id="demo-form" action="#form" method="get">
+            <fieldset>
+                <legend>Анкета владельца питомца</legend>
+                <div class="field"><label for="d-name" class="field__label">Имя *</label>
+                    <input type="text" id="d-name" name="name" required minlength="2" maxlength="40" placeholder="Иван" autocomplete="given-name"></div>
+                <div class="field"><label for="d-email" class="field__label">Email *</label>
+                    <input type="email" id="d-email" name="email" required placeholder="name@example.com"></div>
+                <div class="field"><label for="d-phone" class="field__label">Телефон</label>
+                    <input type="tel" id="d-phone" name="phone" pattern="\+375 \(\d{2}\) \d{3}-\d{2}-\d{2}" placeholder="+375 (29) 123-45-67"></div>
+                <div class="field"><label for="d-site" class="field__label">Страница питомца в соцсети</label>
+                    <input type="url" id="d-site" name="site" placeholder="https://"></div>
+                <div class="field"><label for="d-pass" class="field__label">Пароль</label>
+                    <input type="password" id="d-pass" name="pass" minlength="8"></div>
+                <div class="field"><label for="d-pets" class="field__label">Количество питомцев (1–10)</label>
+                    <input type="number" id="d-pets" name="pets" min="1" max="10" value="1"></div>
+                <div class="field"><label for="d-weight" class="field__label">Вес собаки, кг:</label> <output id="d-weight-out" for="d-weight">15</output>
+                    <input type="range" id="d-weight" name="weight" min="1" max="80" value="15"></div>
+                <div class="field"><label for="d-date" class="field__label">Дата рождения питомца</label>
+                    <input type="date" id="d-date" name="date" max="2026-12-31"></div>
+                <div class="field"><label for="d-time" class="field__label">Удобное время звонка</label>
+                    <input type="time" id="d-time" name="time" min="09:00" max="21:00"></div>
+                <div class="field"><label for="d-month" class="field__label">Месяц первого визита</label>
+                    <input type="month" id="d-month" name="month"></div>
+                <div class="field"><label for="d-color" class="field__label">Любимый цвет ошейника</label>
+                    <input type="color" id="d-color" name="color" value="#1f6f5c"></div>
+                <div class="field"><label for="d-file" class="field__label">Фото питомца</label>
+                    <input type="file" id="d-file" name="photo" accept="image/*"></div>
+                <div class="field"><label for="d-search" class="field__label">Поиск породы</label>
+                    <input type="search" id="d-search" name="breed" list="breeds" placeholder="Начните вводить…">
+                    <datalist id="breeds">
+                        <option value="Лабрадор"><option value="Овчарка"><option value="Мейн-кун"><option value="Сфинкс"><option value="Хаски">
+                    </datalist></div>
+                <div class="field"><label for="d-animal" class="field__label">Вид животного</label>
+                    <select id="d-animal" name="animal" required>
+                        <option value="">— выберите —</option>
+                        <optgroup label="Млекопитающие">
+                            <option value="dog">Собака</option>
+                            <option value="cat">Кошка</option>
+                            <option value="rodent">Грызун</option>
+                        </optgroup>
+                        <optgroup label="Другие">
+                            <option value="bird">Птица</option>
+                            <option value="fish">Рыбка</option>
+                        </optgroup>
+                    </select></div>
+                <div class="field"><label for="d-interests" class="field__label">Интересующие категории (несколько — Ctrl)</label>
+                    <select id="d-interests" name="interests" multiple size="4">
+                        <option>Корма</option><option>Игрушки</option><option>Витамины</option><option>Аксессуары</option>
+                    </select></div>
+                <div class="field"><span class="field__label">Пол питомца</span>
+                    <label><input type="radio" name="sex" value="m" required> <span>мальчик</span></label>
+                    <label><input type="radio" name="sex" value="f"> <span>девочка</span></label></div>
+                <div class="field"><span class="field__label">Подписки</span>
+                    <label><input type="checkbox" name="news" checked> <span>новости</span></label>
+                    <label><input type="checkbox" name="sms"> <span>SMS о скидках</span></label>
+                    <label><input type="checkbox" name="old" disabled> <span>бумажный каталог (недоступно)</span></label></div>
+                <div class="field"><label for="d-comment" class="field__label">Комментарий</label>
+                    <textarea id="d-comment" name="comment" rows="3" maxlength="300" placeholder="Расскажите о питомце"></textarea></div>
+                <div class="field"><label for="d-promo" class="field__label">Старый промокод (только чтение)</label>
+                    <input type="text" id="d-promo" value="HELLO5" readonly></div>
+                <div class="field"><label for="d-blocked" class="field__label">Заблокированное поле</label>
+                    <input type="text" id="d-blocked" value="недоступно" disabled></div>
+                <input type="hidden" name="source" value="html-demo">
+                <p class="field__hint">Прогресс заполнения: <progress id="d-progress" max="100" value="0">0%</progress></p>
+                <button type="submit" class="btn">Отправить</button>
+                <button type="reset" class="btn btn--ghost">Сбросить</button>
+                <input type="button" class="btn btn--ghost" value="Обычная кнопка" onclick="this.value='Нажата!'">
+            </fieldset>
+        </form>
+    </section>
+
+    <section id="media" class="demo__section">
+        <h2>Видео, аудио и встраиваемые фреймы</h2>
+        <video controls width="480" height="160" poster="{% static 'media/promo-poster.png' %}" preload="none">
+            <source src="{% static 'media/promo.mp4' %}" type="video/mp4">
+            <track kind="subtitles" src="{% static 'media/promo.vtt' %}" srclang="ru" label="Русский">
+            Видео не поддерживается.
+        </video>
+        <p><audio controls src="{% static 'media/jingle.mp3' %}" preload="none">Аудио не поддерживается.</audio></p>
+        <iframe class="map" title="Карта расположения магазина" src="https://www.openstreetmap.org/export/embed.html?bbox=27.575%2C53.922%2C27.605%2C53.934&amp;layer=mapnik" width="480" height="270"></iframe>
+    </section>
+
+    <section id="global" class="demo__section" data-section="global" lang="ru">
+        <h2>Глобальные атрибуты</h2>
+        <ul>
+            <li id="ga-id" class="ga" title="Подсказка из атрибута title">Атрибуты <code>id</code>, <code>class</code>, <code>title</code> — наведите курсор.</li>
+            <li data-price="39.90" data-sku="DOG-001">Пользовательские <code>data-*</code> атрибуты: data-price, data-sku.</li>
+            <li contenteditable="true" spellcheck="true" tabindex="0">Этот текст можно редактировать (<code>contenteditable</code>, <code>spellcheck</code>, <code>tabindex</code>).</li>
+            <li lang="en" translate="no">Attribute <code>lang="en"</code> and <code>translate="no"</code>.</li>
+            <li dir="rtl">Атрибут dir="rtl" — текст справа налево.</li>
+            <li style="color: #c25b2a">Атрибут <code>style</code> (встроенный стиль).</li>
+            <li accesskey="h">Атрибут <code>accesskey</code> — Alt+Shift+H.</li>
+            <li hidden>Скрытый атрибутом hidden элемент.</li>
+            <li draggable="true">Элемент с <code>draggable="true"</code> — его можно перетащить.</li>
+        </ul>
+        <p><span>Контейнер span</span> внутри <code>div</code>, <code>section</code>, <code>article</code>, <code>aside</code>, <code>header</code>, <code>footer</code>, <code>main</code>, <code>nav</code> — см. исходный код страницы.</p>
+        <aside class="note">Боковое примечание (<code>aside</code>): страница проверена валидатором W3C.</aside>
+    </section>
+    <p><a href="#top">↑ Наверх</a></p>
+</article>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Вывод значения ползунка и прогресс заполнения формы
+    (function () {
+        const form = document.getElementById('demo-form');
+        const range = document.getElementById('d-weight');
+        const out = document.getElementById('d-weight-out');
+        const progress = document.getElementById('d-progress');
+        range.addEventListener('input', () => { out.value = range.value; });
+        form.addEventListener('input', () => {
+            const required = form.querySelectorAll('[required]');
+            const valid = [...required].filter(el => el.checkValidity()).length;
+            progress.value = Math.round(valid / required.length * 100);
+        });
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (form.reportValidity()) {
+                form.insertAdjacentHTML('beforeend', '<p class="message message--success">Форма заполнена верно!</p>');
+            }
+        });
+    })();
+</script>
+{% endblock %}

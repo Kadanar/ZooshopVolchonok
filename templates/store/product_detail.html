@@ -1,67 +1,50 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ product.name }} — Зоомагазин{% endblock %}
+{% block title %}{{ product.name }} — Зоомагазин «Волчонок»{% endblock %}
+{% block meta_description %}{{ product.name }}: {{ product.description }}{% endblock %}
 
 {% block content %}
-
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">Главная</a></li>
-        <li class="breadcrumb-item"><a href="/products/">Товары</a></li>
-        <li class="breadcrumb-item active">{{ product.name }}</li>
+<nav class="breadcrumbs" aria-label="Навигационная цепочка">
+    <ol>
+        <li><a href="{% url 'home' %}">Главная</a></li>
+        <li><a href="{% url 'product_list' %}">Каталог</a></li>
+        <li aria-current="page">{{ product.name }}</li>
     </ol>
 </nav>
 
-<div class="row">
-    <div class="col-md-5">
-        {% if product.get_image %}
-            <img src="{{ product.get_image }}" class="img-fluid rounded shadow" alt="{{ product.name }}">
+<article class="product" itemscope itemtype="https://schema.org/Product">
+    <figure class="product__figure">
+        <img src="{{ product.image_or_static }}" alt="{{ product.name }}" width="400" height="300" itemprop="image">
+    </figure>
+    <div class="product__info">
+        <span class="product-card__category" itemprop="category">{{ product.category }}</span>
+        <h1 itemprop="name">{{ product.name }}</h1>
+        <p class="muted">Артикул: <b itemprop="sku">{{ product.article }}</b></p>
+        <p class="product__price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+            <span itemprop="price" content="{{ product.price|stringformat:'s' }}">{{ product.price }}</span> руб.
+            <meta itemprop="priceCurrency" content="BYN">
+            <link itemprop="availability" href="https://schema.org/{% if product.stock %}InStock{% else %}OutOfStock{% endif %}">
+        </p>
+        <p itemprop="description">{{ product.description }}</p>
+        <dl class="product__facts">
+            <dt>На складе</dt><dd>{{ product.stock }} шт.</dd>
+            <dt>Добавлен</dt><dd><time datetime="{{ product.created_at|date:'Y-m-d\TH:i' }}">{{ product.created_at|date:"d.m.Y" }}</time></dd>
+        </dl>
+        {% if product.stock %}
+        <form method="post" action="{% url 'cart_add' product.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--big">🛒 Добавить в корзину</button>
+        </form>
         {% else %}
-            <div class="bg-light d-flex align-items-center justify-content-center rounded shadow" style="height:350px">
-                <i class="bi bi-box text-muted" style="font-size:5rem"></i>
-            </div>
+        <p class="tag tag--muted">Нет в наличии</p>
         {% endif %}
-    </div>
-    <div class="col-md-7">
-        <span class="badge-category mb-2">{{ product.category }}</span>
-        <h2 class="mt-2">{{ product.name }}</h2>
-        <p class="text-muted">Артикул: <strong>{{ product.article }}</strong></p>
-        <p class="price mb-3">{{ product.price }} руб.</p>
-        <p>{{ product.description }}</p>
-
-        <div class="card p-3 mb-3">
-            <div class="row">
-                <div class="col-6">
-                    <p class="mb-1 text-muted">На складе:</p>
-                    <p class="fw-bold">{{ product.stock }} шт.</p>
-                </div>
-                <div class="col-6">
-                    <p class="mb-1 text-muted">Добавлен:</p>
-                    <p class="fw-bold">{{ product.created_at|date:"d/m/Y" }}</p>
-                </div>
-            </div>
-        </div>
-
-        {% if product.stock > 0 %}
-            <span class="badge bg-success fs-6">В наличии</span>
-        {% else %}
-            <span class="badge bg-danger fs-6">Нет в наличии</span>
-        {% endif %}
-
-        <div class="mt-4 d-flex gap-2 flex-wrap">
-            <a href="/products/" class="btn btn-outline-success">
-                <i class="bi bi-arrow-left"></i> Назад к товарам
-            </a>
+        <p class="product__actions">
+            <a href="{% url 'product_list' %}" class="btn btn--ghost">← Назад к каталогу</a>
             {% if user.is_staff %}
-            <a href="/products/{{ product.pk }}/update/" class="btn btn-warning">
-                <i class="bi bi-pencil"></i> Редактировать
-            </a>
-            <a href="/products/{{ product.pk }}/delete/" class="btn btn-danger">
-                <i class="bi bi-trash"></i> Удалить
-            </a>
+            <a href="{% url 'product_update' product.pk %}" class="btn btn--ghost">Редактировать</a>
+            <a href="{% url 'product_delete' product.pk %}" class="btn btn--danger">Удалить</a>
             {% endif %}
-        </div>
+        </p>
     </div>
-</div>
-
+</article>
 {% endblock %}

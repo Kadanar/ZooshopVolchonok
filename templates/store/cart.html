@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Корзина — Зоомагазин «Волчонок»{% endblock %}
+
+{% block content %}
+<h1>Корзина</h1>
+{% if items %}
+<table class="data-table cart-table">
+    <caption>Товары в заказе</caption>
+    <thead>
+        <tr><th scope="col">Товар</th><th scope="col">Цена</th><th scope="col">Количество</th><th scope="col">Сумма</th><th scope="col"><span class="visually-hidden">Действия</span></th></tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td><a href="{% url 'product_detail' item.product.pk %}">{{ item.product.name }}</a></td>
+            <td class="num">{{ item.product.price }}</td>
+            <td class="qty">
+                <form method="post" action="{% url 'cart_update' item.product.pk %}" class="qty-form">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="dec" class="btn btn--small btn--ghost" title="Уменьшить количество">−</button>
+                    <span>{{ item.qty }}</span>
+                    <button type="submit" name="action" value="inc" class="btn btn--small btn--ghost" title="Увеличить количество">＋</button>
+                </form>
+            </td>
+            <td class="num">{{ item.subtotal }}</td>
+            <td>
+                <form method="post" action="{% url 'cart_remove' item.product.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn--small btn--danger" title="Удалить из корзины">✕ Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr><th scope="row" colspan="3">Итого</th><td class="num" id="cart-total" data-total="{{ total|stringformat:'s' }}">{{ total }}</td><td></td></tr>
+    </tfoot>
+</table>
+
+<!-- Промокод: расчёт скидки на JS -->
+<form method="get" action="{% url 'checkout' %}" class="promo-box" id="promo-form">
+    <label for="promo-input">Промокод</label>
+    <input type="text" name="promo" id="promo-input" placeholder="Например, VOLK20" autocomplete="off" pattern="[A-Za-z0-9]{3,30}" title="Латинские буквы и цифры">
+    <button type="button" class="btn btn--ghost" id="promo-apply">Применить</button>
+    <output id="promo-result" for="promo-input"></output>
+    <p class="promo-box__total">К оплате: <b id="promo-to-pay">{{ total }}</b> руб.</p>
+    <button type="submit" class="btn btn--big">💳 Оплатить</button>
+</form>
+{{ promos|json_script:"promo-data" }}
+{% else %}
+<p class="lead-text">Корзина пуста. <a href="{% url 'product_list' %}">Перейти в каталог</a></p>
+{% endif %}
+{% endblock %}

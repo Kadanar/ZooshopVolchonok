@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Словарь терминов и понятий — Волчонок{% endblock %}
+
+{% block content %}
+<h1>Словарь терминов и понятий</h1>
+<p class="lead-text">Ответы на часто задаваемые вопросы. Нажмите на вопрос, чтобы открыть ответ.</p>
+
+<div class="faq" itemscope itemtype="https://schema.org/FAQPage">
+    {% for item in items %}
+    <details class="faq__item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <summary class="faq__question">
+            <span itemprop="name">{{ item.question }}</span>
+            <time class="faq__date" datetime="{{ item.added_at|date:'Y-m-d' }}">добавлено {{ item.added_at|date:"d.m.Y" }}</time>
+        </summary>
+        <div class="faq__answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+            <p itemprop="text">{{ item.answer }}</p>
+        </div>
+    </details>
+    {% empty %}
+    <p class="muted">Вопросов пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
